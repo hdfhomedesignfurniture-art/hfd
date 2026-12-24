@@ -1,0 +1,60 @@
+.announcement[hidden]{display:none}
+.announcement{
+  overflow:hidden;
+  direction:ltr;
+  text-align:left;
+  white-space:nowrap;
+  position:relative;
+}
+.announcement-track{
+  display:flex;
+  width:max-content;
+  align-items:center;
+  will-change:transform;
+  animation:announcement-reel-left var(--announcement-duration,54s) linear infinite;
+}
+.announcement[data-direction="right"] .announcement-track{animation-name:announcement-reel-right}
+.announcement-group{
+  display:flex;
+  flex:0 0 auto;
+  align-items:center;
+  width:max-content;
+}
+.announcement-sentence{
+  display:inline-block;
+  flex:none;
+  unicode-bidi:isolate;
+  white-space:nowrap;
+}
+.announcement-separator{
+  color:#c8af82;
+  display:inline-block;
+  flex:none;
+  padding:0 2.2em;
+  font-size:.9em;
+}
+.announcement[data-animated="false"]{
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.announcement[data-animated="false"]::-webkit-scrollbar{display:none}
+.announcement[data-animated="false"] .announcement-track{
+  animation:none;
+  transform:none;
+  min-width:100%;
+  justify-content:center;
+  will-change:auto;
+}
+.announcement[data-pause-hover="true"]:hover .announcement-track{animation-play-state:paused}
+@keyframes announcement-reel-left{
+  from{transform:translateX(0)}
+  to{transform:translateX(-50%)}
+}
+@keyframes announcement-reel-right{
+  from{transform:translateX(-50%)}
+  to{transform:translateX(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .announcement-track{animation:none!important;transform:none!important;will-change:auto}
+  .announcement{overflow-x:auto}
+}

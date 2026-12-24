@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Manage your HFD orders, saved addresses, wishlist and account details.">
+  <title>My Account | HFD</title>
+  <link rel="icon" href="images/favicon.png" type="image/png">
+  <link rel="stylesheet" href="assets/css/store.css">
+  <link rel="stylesheet" href="assets/css/hfd-premium.css">
+  <link rel="stylesheet" href="assets/css/hfd-brand.css">
+  <style>
+    /* Recovery UI is shown only after a valid Supabase password-recovery event. */
+    #password-recovery-panel[hidden],
+    #account-gate[hidden],
+    #account-app[hidden],
+    [data-account-panel][hidden],
+    #address-form[hidden],
+    #order-placed-msg[hidden] {
+      display: none !important;
+    }
+  </style>
+  <link rel="stylesheet" href="assets/css/announcement-reel.css">
+  <link rel="stylesheet" href="assets/css/hfd-luxury-redesign.css">
+</head>
+<body data-page="account">
+<div class="announcement" data-announcement-reel aria-label="Store announcements"></div>
+<header class="site-header">
+  <div class="header-inner">
+    <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+    <a class="brand" href="index.html"><img src="images/logo.png" alt="HFD Home Furniture Designs" class="brand-logo"></a>
+    <button class="nav-search-button" type="button" data-search-open aria-label="Search products">⌕</button>
+    <nav class="nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav>
+    <div class="header-actions">
+      <a href="account.html" class="account-link" data-account-link aria-label="My account"> <svg class="account-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5.8 20c.7-4 3-6 6.2-6s5.5 2 6.2 6"/></svg> </a>
+      <a href="wishlist.html" class="wishlist-header" aria-label="Wishlist"> <svg class="wishlist-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 5.8a5 5 0 0 0-7.1 0L12 7.5l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21l8.8-8.1a5 5 0 0 0 0-7.1Z"/></svg> <span data-wishlist-count>0</span></a>
+      <a href="cart.html" class="cart-link" aria-label="Shopping cart"> <svg class="cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2l2.1 9.1a2 2 0 0 0 1.95 1.55h7.8a2 2 0 0 0 1.9-1.4L21 8H6.2"/><path d="M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm8 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg> <span class="cart-count" data-cart-count>0</span></a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="page-top">
+    <div class="breadcrumbs"><a href="index.html">Home</a> / My Account</div>
+    <div class="page-heading">
+      <div>
+        <div class="eyebrow">Your HFD account</div>
+        <h1>My Account</h1>
+        <p id="account-welcome">Loading your account…</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="password-recovery-panel" class="account-form" hidden style="margin-bottom:24px">
+    <h2>Set a new password</h2>
+    <p>Enter your new password below to secure your HFD account.</p>
+    <form id="password-recovery-form">
+      <label for="new-password">New password</label>
+      <input id="new-password" name="new-password" type="password" minlength="8" autocomplete="new-password" required>
+      <label for="confirm-password">Confirm new password</label>
+      <input id="confirm-password" name="confirm-password" type="password" minlength="8" autocomplete="new-password" required>
+      <button class="btn" id="save-new-password" type="submit">Save new password</button>
+      <p id="password-recovery-message" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <div id="account-gate" class="account-panel" hidden style="margin:26px 0 72px">
+    <div class="account-empty">
+      <h3>Sign in to your HFD account</h3>
+      <p>View your orders, save delivery addresses and keep your wishlist across devices.</p>
+      <div class="account-actions" style="justify-content:center">
+        <a class="btn" href="login.html?returnTo=account.html">Sign in</a>
+        <a class="btn-outline" href="register.html">Create an account</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="account-shell" id="account-app" hidden>
+    <aside class="account-sidebar">
+      <div class="account-identity">
+        <div class="account-avatar" id="account-avatar" aria-hidden="true">H</div>
+        <div style="min-width:0">
+          <strong id="account-name">HFD customer</strong>
+          <small id="account-email"></small>
+        </div>
+      </div>
+      <nav class="account-nav" aria-label="Account sections">
+        <button type="button" data-account-tab="overview" class="is-active" aria-controls="account-panel-overview"><span aria-hidden="true">⌂</span> Overview</button>
+        <button type="button" data-account-tab="orders" aria-controls="account-panel-orders"><span aria-hidden="true">▤</span> My orders</button>
+        <button type="button" data-account-tab="addresses" aria-controls="account-panel-addresses"><span aria-hidden="true">⌖</span> Saved addresses</button>
+        <button type="button" data-account-tab="wishlist" aria-controls="account-panel-wishlist"><span aria-hidden="true">♡</span> Wishlist</button>
+        <button type="button" data-account-tab="profile" aria-controls="account-panel-profile"><span aria-hidden="true">✎</span> Profile &amp; security</button>
+      </nav>
+      <div class="account-signout"><button class="btn" id="logout-button" type="button">Sign out</button></div>
+    </aside>
+
+    <div class="account-main">
+      <section class="account-panel" data-account-panel="overview" id="account-panel-overview">
+        <div class="account-panel-head">
+          <div>
+            <h2>Overview</h2>
+            <p id="account-overview-copy">A quick view of your HFD orders, addresses and saved pieces.</p>
+          </div>
+          <a class="btn-outline btn-sm" href="shop.html">Continue shopping</a>
+        </div>
+        <div class="account-stats">
+          <article><span>Orders</span><strong id="stat-orders">0</strong></article>
+          <article><span>Total spent</span><strong id="stat-spent">EGP 0</strong></article>
+          <article><span>Saved addresses</span><strong id="stat-addresses">0</strong></article>
+          <article><span>Wishlist</span><strong id="stat-wishlist">0</strong></article>
+        </div>
+        <div class="account-overview-split">
+          <div>
+            <h3 class="account-mini-title">Recent orders</h3>
+            <div id="account-recent-orders" class="account-recent"><p class="muted">Loading orders…</p></div>
+          </div>
+          <div>
+            <h3 class="account-mini-title">Quick links</h3>
+            <div class="account-quicklinks">
+              <button type="button" data-account-tab="orders"><span aria-hidden="true">▤</span> Track an order</button>
+              <button type="button" data-account-tab="addresses"><span aria-hidden="true">⌖</span> Manage addresses</button>
+              <button type="button" data-account-tab="wishlist"><span aria-hidden="true">♡</span> View wishlist</button>
+              <a href="contact.html"><span aria-hidden="true">✉</span> Contact HFD</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="account-panel" data-account-panel="orders" id="account-panel-orders" hidden>
+        <div class="account-panel-head">
+          <div><h2>My orders</h2><p>Every order placed with this verified email appears here.</p><p id="order-placed-msg" hidden>Your order has been placed. We will contact you to confirm delivery.</p></div>
+          <button class="btn-outline btn-sm" id="refresh-orders" type="button">Refresh orders</button>
+        </div>
+        <div class="order-toolbar"><a href="shop.html">Continue shopping</a><a href="contact.html">Need help with an order?</a></div>
+        <div id="account-orders"><p class="muted">Loading orders…</p></div>
+      </section>
+
+      <section class="account-panel" data-account-panel="addresses" id="account-panel-addresses" hidden>
+        <div class="account-panel-head">
+          <div><h2>Saved addresses</h2><p>Store delivery details for a faster checkout.</p></div>
+          <button class="btn btn-sm" id="add-address-btn" type="button" disabled>Add address</button>
+        </div>
+        <p id="address-notice" class="form-note" role="status" aria-live="polite" hidden></p>
+        <div class="address-list" id="address-list"></div>
+        <form class="account-address-form" id="address-form" hidden novalidate>
+          <input type="hidden" id="address-id">
+          <div class="account-form-grid">
+            <label class="account-field">Label<input id="address-label" maxlength="40" placeholder="Home, Work, Parents…"></label>
+            <label class="account-field">Full name<input id="address-full-name" autocomplete="name" required></label>
+            <label class="account-field">Phone number<input id="address-phone" type="tel" autocomplete="tel" required></label>
+            <label class="account-field">Governorate<select id="address-governorate" required></select></label>
+            <label class="account-field">City / area<input id="address-city" autocomplete="address-level2" required></label>
+            <label class="account-field">Street name<input id="address-street" autocomplete="address-line1" required></label>
+            <label class="account-field">Building name / number<input id="address-building" autocomplete="address-line2" required></label>
+            <label class="account-field">Apartment / floor<input id="address-apartment"></label>
+            <label class="account-field span-2">Full delivery address<textarea id="address-address" autocomplete="street-address" required></textarea></label>
+            <label class="account-field span-2">Delivery notes<textarea id="address-notes" placeholder="Landmark, preferred time, gate code…"></textarea></label>
+            <label class="account-check span-2"><input type="checkbox" id="address-default"> Use as my default delivery address</label>
+          </div>
+          <div class="account-actions">
+            <button class="btn" type="submit" id="save-address-btn">Save address</button>
+            <button class="btn-outline" type="button" id="cancel-address-btn">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="account-panel" data-account-panel="wishlist" id="account-panel-wishlist" hidden>
+        <div class="account-panel-head">
+          <div><h2>Wishlist</h2><p>Pieces you have saved for later.</p></div>
+          <a class="btn-outline btn-sm" href="wishlist.html">Open wishlist page</a>
+        </div>
+        <div class="account-wishlist" id="account-wishlist"></div>
+        <div class="account-empty" id="account-wishlist-empty" hidden>
+          <h3>Your wishlist is empty</h3>
+          <p>Tap the heart on a product to save it here.</p>
+          <a class="btn" href="shop.html">Explore the collection</a>
+        </div>
+      </section>
+
+      <section class="account-panel" data-account-panel="profile" id="account-panel-profile" hidden>
+        <div class="account-panel-head">
+          <div><h2>Profile &amp; security</h2><p>Keep your contact details and password up to date.</p></div>
+        </div>
+        <form id="profile-form">
+          <div class="account-form-grid">
+            <label class="account-field">Full name<input id="profile-full-name" autocomplete="name" required></label>
+            <label class="account-field">Phone number<input id="profile-phone" type="tel" autocomplete="tel"></label>
+            <label class="account-field span-2">Email address<input id="profile-email" type="email" disabled></label>
+          </div>
+          <div class="account-actions"><button class="btn" type="submit" id="save-profile-btn">Save profile</button></div>
+        </form>
+        <hr class="account-divider">
+        <h3 class="account-mini-title">Change password</h3>
+        <form id="account-password-form">
+          <div class="account-form-grid">
+            <label class="account-field">New password<input id="account-new-password" type="password" minlength="8" autocomplete="new-password" required></label>
+            <label class="account-field">Confirm new password<input id="account-confirm-password" type="password" minlength="8" autocomplete="new-password" required></label>
+          </div>
+          <p class="form-note" id="account-password-message" role="status" aria-live="polite"></p>
+          <div class="account-actions"><button class="btn" type="submit" id="save-account-password">Update password</button></div>
+        </form>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer"><div class="container"><div class="copyright">© 2026 HFD Home Furniture Designs. All rights reserved.</div></div></footer>
+
+
+<div class="hfd-social-shortcut" aria-label="HFD social media">
+  <button class="hfd-social-main" type="button" aria-label="Open HFD social links" aria-expanded="false"><img src="images/logo.png" alt="HFD"></button>
+  <div class="hfd-social-links">
+    <a data-hfd-social="whatsapp" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Sales &amp; Support"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11.8 11.8 0 0 0 2 17.7L.5 23.5l6-1.6A11.8 11.8 0 0 0 20.5 3.5ZM12 21a9.7 9.7 0 0 1-4.9-1.3l-.4-.2-3.6 1 1-3.5-.2-.4A9.7 9.7 0 1 1 12 21Zm5.3-7.3c-.3-.2-1.7-.8-2-.9s-.5-.2-.7.2-.8.9-.9 1.1-.3.2-.6.1a7.9 7.9 0 0 1-2.3-1.4 8.6 8.6 0 0 1-1.6-2c-.2-.3 0-.5.1-.6l.5-.6.2-.5c.1-.2 0-.4 0-.6l-.9-2.1c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.6.1-.9.4s-1.2 1.2-1.2 2.8 1.2 3.2 1.4 3.4a11 11 0 0 0 4.2 3.7c.6.3 1.1.5 1.5.6.6.2 1.2.2 1.7.1.5-.1 1.7-.7 1.9-1.4s.2-1.3.2-1.4-.2-.3-.5-.4Z"/></svg></a>
+    <a data-hfd-social="facebook" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07Z"/></svg></a>
+    <a data-hfd-social="instagram" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2.2A2.8 2.8 0 0 0 4.2 7v10A2.8 2.8 0 0 0 7 19.8h10a2.8 2.8 0 0 0 2.8-2.8V7A2.8 2.8 0 0 0 17 4.2H7Zm5 3.1a4.7 4.7 0 1 1 0 9.4 4.7 4.7 0 0 1 0-9.4Zm0 2.2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Zm5.1-3.5a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Z"/></svg></a>
+  </div>
+</div>
+
+<div class="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase/config.js"></script>
+<script src="assets/js/hfd-categories.js"></script><script src="assets/js/hfd-supabase.js"></script>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/hfd-social.js"></script>
+  <script src="assets/js/hfd-shell.js"></script>
+<script src="assets/js/store.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const db = () => window.HFD_SUPABASE || null;
+  const EGYPT_GOVERNORATES = ["Cairo","Giza","Alexandria","Dakahlia","Red Sea","Beheira","Fayoum","Gharbia","Ismailia","Menofia","Minya","Qaliubiya","New Valley","Suez","Aswan","Assiut","Beni Suef","Port Said","Damietta","Sharkia","South Sinai","Kafr El Sheikh","Matrouh","Luxor","Qena","North Sinai","Sohag"];
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+  const money = value => 'EGP ' + Number(value || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  const fmtDate = value => {
+    if (!value) return '-';
+    const raw = String(value);
+    const date = new Date(raw.length <= 10 ? raw + 'T00:00:00Z' : raw);
+    if (Number.isNaN(date.getTime())) return '-';
+    return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: raw.length <= 10 ? 'UTC' : undefined });
+  };
+  const readWishlist = () => {
+    try { const value = JSON.parse(localStorage.getItem('hfd-wishlist') || '[]'); return Array.isArray(value) ? value : []; }
+    catch { return []; }
+  };
+  const writeWishlist = ids => {
+    localStorage.setItem('hfd-wishlist', JSON.stringify([...new Set(ids)]));
+    $$('[data-wishlist-count]').forEach(node => node.textContent = readWishlist().length);
+    window.dispatchEvent(new Event('hfd:wishlist-changed'));
+    window.dispatchEvent(new Event('hfd:wishlist-updated'));
+  };
+  const toast = message => {
+    const node = $('.toast');
+    if (!node) return;
+    node.textContent = message;
+    node.classList.add('show');
+    window.setTimeout(() => node.classList.remove('show'), 3500);
+  };
+  const isMissingTable = error => Boolean(error) && (
+    error.code === '42P01' || error.code === 'PGRST205' ||
+    /could not find the table|relation .+ does not exist|schema cache/i.test(error.message || '')
+  );
+
+  const state = {
+    user: null,
+    profile: null,
+    role: null,
+    orders: [],
+    addresses: [],
+    addressesReady: true,
+    products: [],
+    loaded: { orders: false, addresses: false, wishlist: false }
+  };
+
+  function setText(id, value) {
+    const node = document.getElementById(id);
+    if (node) node.textContent = value;
+  }
+
+  function showTab(name, options = {}) {
+    const valid = ['overview', 'orders', 'addresses', 'wishlist', 'profile'];
+    const tab = valid.includes(name) ? name : 'overview';
+    $$('[data-account-tab]').forEach(button => {
+      const active = button.dataset.accountTab === tab;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-selected', String(active));
+    });
+    $$('[data-account-panel]').forEach(panel => {
+      panel.hidden = panel.dataset.accountPanel !== tab;
+    });
+    if (options.updateHash !== false) {
+      try { history.replaceState(null, document.title, location.pathname + location.search + (tab === 'overview' ? '' : '#' + tab)); } catch { /* hash is cosmetic */ }
+    }
+    if (tab === 'orders' && !state.loaded.orders) loadOrders();
+    if (tab === 'addresses' && !state.loaded.addresses) loadAddresses();
+    if (tab === 'wishlist') renderWishlist();
+  }
+
+  function updateIdentity() {
+    const user = state.user;
+    if (!user) return;
+    const name = state.profile?.full_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'HFD customer';
+    const email = user.email || '';
+    setText('account-name', name);
+    setText('account-email', email);
+    setText('account-avatar', String(name).trim().charAt(0).toUpperCase() || 'H');
+    setText('account-welcome', 'Welcome back, ' + name + '.');
+    const nameInput = document.getElementById('profile-full-name');
+    const phoneInput = document.getElementById('profile-phone');
+    const emailInput = document.getElementById('profile-email');
+    if (nameInput) nameInput.value = name;
+    if (phoneInput) phoneInput.value = state.profile?.phone || user.user_metadata?.phone || '';
+    if (emailInput) emailInput.value = email;
+    try {
+      localStorage.setItem('hfd-current-user', JSON.stringify({ id: user.id, name, email, role: state.role }));
+      window.dispatchEvent(new CustomEvent('hfd:account-updated', { detail: { user, role: state.role } }));
+    } catch { /* local cache is optional */ }
+  }
+
+  function orderItems(order) {
+    return Array.isArray(order.order_items) ? order.order_items : [];
+  }
+
+  function orderAddressLine(order) {
+    const address = order.shipping_address || {};
+    return [address.street, address.building, address.apartment, address.city, address.governorate || order.governorate, address.address]
+      .filter(Boolean).join(', ') || '-';
+  }
+
+  function orderCard(order, compact = false) {
+    const items = orderItems(order);
+    const address = order.shipping_address || {};
+    const estimate = order.estimated_delivery_date || address.estimated_delivery_date || '';
+    const itemMarkup = items.length ? items.map(item => {
+      const options = [item.selected_options?.color, item.size_text || item.selected_options?.size_text || item.selected_options?.size].filter(Boolean).join(' · ');
+      const image = item.product_image || item.image_url || '';
+      return '<div class="hfd-order-line">'
+        + (image
+          ? '<img class="hfd-order-line__image" src="' + esc(image) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'images/product-placeholder.svg\'">'
+          : '<span class="hfd-order-line__image is-placeholder" aria-hidden="true">◇</span>')
+        + '<div class="hfd-order-line__body"><strong>' + esc(item.product_name || 'Item') + (Number(item.quantity) > 1 ? ' × ' + Number(item.quantity) : '') + '</strong>'
+        + (options ? '<small>' + esc(options) + '</small>' : '')
+        + (item.sku ? '<small>SKU ' + esc(item.sku) + '</small>' : '')
+        + '</div><strong>' + money(item.subtotal ?? Number(item.unit_price || 0) * Number(item.quantity || 1)) + '</strong></div>';
+    }).join('') : '<p class="muted">Order items are being prepared.</p>';
+    const status = String(order.status || 'pending');
+    const payment = String(order.payment_status || 'pending').replace(/_/g, ' ');
+    return '<article class="hfd-order-card">'
+      + '<div class="hfd-order-card__head"><strong>Order ' + esc(order.order_number || String(order.id || '').slice(0, 8)) + '</strong>'
+      + '<span class="hfd-order-status" data-status="' + esc(status) + '">' + esc(status) + '</span></div>'
+      + '<div class="hfd-order-items">' + itemMarkup + '</div>'
+      + '<div class="hfd-order-card__meta">'
+      + '<div><span>Placed</span><p>' + fmtDate(order.created_at) + '</p></div>'
+      + '<div><span>Total</span><p>' + money(order.total) + '</p></div>'
+      + '<div><span>Estimated delivery</span><p>' + (estimate ? fmtDate(estimate) : 'To be confirmed') + '</p></div>'
+      + '<div><span>Payment</span><p>' + esc(payment) + '</p></div>'
+      + (compact ? '' : '<div style="grid-column:1/-1"><span>Delivery address</span><p>' + esc(orderAddressLine(order)) + '</p></div>')
+      + '</div>'
+      + (compact ? '<div class="hfd-order-card__foot"><span class="muted">' + esc(items.length ? items[0].product_name || '' : '') + (items.length > 1 ? ' and ' + (items.length - 1) + ' more' : '') + '</span><button type="button" class="btn-outline btn-sm" data-account-tab="orders">View details</button></div>' : '')
+      + '</article>';
+  }
+
+  function renderOrders() {
+    const ordersEl = document.getElementById('account-orders');
+    const recentEl = document.getElementById('account-recent-orders');
+    if (!ordersEl) return;
+    if (!state.orders.length) {
+      const empty = '<div class="account-empty"><h3>No orders yet</h3><p>When you place an order it will appear here with its delivery estimate.</p><a class="btn" href="shop.html">Explore the collection</a></div>';
+      ordersEl.innerHTML = empty;
+      if (recentEl) recentEl.innerHTML = '<p class="muted">You have not placed an order yet.</p>';
+    } else {
+      ordersEl.innerHTML = state.orders.map(order => orderCard(order)).join('');
+      if (recentEl) recentEl.innerHTML = state.orders.slice(0, 2).map(order => orderCard(order, true)).join('');
+    }
+    const spent = state.orders.reduce((sum, order) => sum + Number(order.total || 0), 0);
+    setText('stat-orders', String(state.orders.length));
+    setText('stat-spent', money(spent));
+  }
+
+  async function loadOrders() {
+    const ordersEl = document.getElementById('account-orders');
+    if (!state.user) return;
+    if (ordersEl) ordersEl.innerHTML = '<p class="muted">Loading orders…</p>';
+    try {
+      const client = db();
+      const { data: sessionData } = await client.auth.getSession();
+      const token = sessionData?.session?.access_token;
+      if (!token) throw new Error('Please sign in again to view your orders.');
+      const response = await fetch('/api/orders/mine', { headers: { Authorization: 'Bearer ' + token } });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || 'Unable to load orders.');
+      state.orders = Array.isArray(payload.orders) ? payload.orders : [];
+      state.loaded.orders = true;
+      renderOrders();
+    } catch (error) {
+      if (ordersEl) ordersEl.innerHTML = '<div class="account-empty"><h3>Orders are temporarily unavailable</h3><p>' + esc(error.message || 'Please try again shortly.') + '</p><button type="button" class="btn-outline" id="retry-orders">Try again</button></div>';
+      const retry = document.getElementById('retry-orders');
+      if (retry) retry.addEventListener('click', loadOrders);
+    }
+  }
+
+  function setAddressBusy(message) {
+    const notice = document.getElementById('address-notice');
+    if (!notice) return;
+    notice.textContent = message || '';
+    notice.hidden = !message;
+  }
+
+  function renderAddresses() {
+    const list = document.getElementById('address-list');
+    const addButton = document.getElementById('add-address-btn');
+    const form = document.getElementById('address-form');
+    if (!list) return;
+    if (!state.addressesReady) {
+      list.innerHTML = '';
+      if (addButton) addButton.disabled = true;
+      if (form) form.hidden = true;
+      setAddressBusy('Saved addresses will be enabled after the latest Supabase migration is applied. You can still enter a delivery address at checkout.');
+      return;
+    }
+    if (addButton) addButton.disabled = false;
+    setText('stat-addresses', String(state.addresses.length));
+    list.innerHTML = state.addresses.length ? state.addresses.map(address => {
+      const line = [address.street, address.building, address.apartment, address.city, address.governorate].filter(Boolean).join(', ');
+      return '<article class="address-card' + (address.is_default ? ' is-default' : '') + '">'
+        + '<header><strong>' + esc(address.label || 'Home') + '</strong>' + (address.is_default ? '<span class="badge">Default</span>' : '') + '</header>'
+        + '<p><strong>' + esc(address.full_name) + '</strong> · ' + esc(address.phone) + '</p>'
+        + '<p>' + esc(line || address.address || '') + '</p>'
+        + (address.notes ? '<p>Note: ' + esc(address.notes) + '</p>' : '')
+        + '<div class="address-actions">'
+        + '<button type="button" data-address-edit="' + esc(address.id) + '">Edit</button>'
+        + (address.is_default ? '' : '<button type="button" data-address-default="' + esc(address.id) + '">Make default</button>')
+        + '<button type="button" data-address-delete="' + esc(address.id) + '">Delete</button>'
+        + '</div></article>';
+    }).join('') : '<div class="account-empty"><h3>No saved addresses</h3><p>Add a delivery address to speed up future checkouts.</p><button type="button" class="btn" id="empty-add-address">Add your first address</button></div>';
+    const emptyAdd = document.getElementById('empty-add-address');
+    if (emptyAdd) emptyAdd.addEventListener('click', () => openAddressForm());
+  }
+
+  async function loadAddresses() {
+    if (!state.user) return;
+    const client = db();
+    try {
+      const { data, error } = await client.from('addresses').select('*').eq('user_id', state.user.id).order('is_default', { ascending: false }).order('updated_at', { ascending: false });
+      if (error) throw error;
+      state.addresses = Array.isArray(data) ? data : [];
+      state.addressesReady = true;
+      state.loaded.addresses = true;
+      renderAddresses();
+    } catch (error) {
+      state.addresses = [];
+      state.addressesReady = !isMissingTable(error);
+      state.loaded.addresses = true;
+      renderAddresses();
+      if (!state.addressesReady) {
+        console.info('HFD address book migration not applied yet:', error.message);
+      } else {
+        setAddressBusy(error.message || 'Saved addresses could not be loaded.');
+      }
+      setText('stat-addresses', String(state.addresses.length));
+    }
+  }
+
+  function populateGovernorates() {
+    const select = document.getElementById('address-governorate');
+    if (!select || select.options.length > 1) return;
+    select.innerHTML = '<option value="">Select governorate</option>' + EGYPT_GOVERNORATES.map(name => '<option value="' + esc(name) + '">' + esc(name) + '</option>').join('');
+  }
+
+  function openAddressForm(address = null) {
+    const form = document.getElementById('address-form');
+    if (!form || !state.addressesReady) return;
+    populateGovernorates();
+    form.hidden = false;
+    form.dataset.editing = address?.id || '';
+    document.getElementById('address-id').value = address?.id || '';
+    document.getElementById('address-label').value = address?.label || 'Home';
+    document.getElementById('address-full-name').value = address?.full_name || state.profile?.full_name || state.user?.user_metadata?.full_name || '';
+    document.getElementById('address-phone').value = address?.phone || state.profile?.phone || state.user?.user_metadata?.phone || '';
+    document.getElementById('address-governorate').value = address?.governorate || '';
+    document.getElementById('address-city').value = address?.city || '';
+    document.getElementById('address-street').value = address?.street || '';
+    document.getElementById('address-building').value = address?.building || '';
+    document.getElementById('address-apartment').value = address?.apartment || '';
+    document.getElementById('address-address').value = address?.address || '';
+    document.getElementById('address-notes').value = address?.notes || '';
+    document.getElementById('address-default').checked = Boolean(address?.is_default) || state.addresses.length === 0;
+    document.getElementById('save-address-btn').textContent = address ? 'Update address' : 'Save address';
+    setAddressBusy('');
+    form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    document.getElementById('address-label').focus();
+  }
+
+  function closeAddressForm() {
+    const form = document.getElementById('address-form');
+    if (!form) return;
+    form.hidden = true;
+    form.dataset.editing = '';
+    form.reset();
+    document.getElementById('address-id').value = '';
+    const defaultCheck = document.getElementById('address-default');
+    if (defaultCheck) defaultCheck.checked = false;
+    setAddressBusy('');
+  }
+
+  async function saveAddress(event) {
+    event.preventDefault();
+    if (!state.user) return;
+    const button = document.getElementById('save-address-btn');
+    const payload = {
+      user_id: state.user.id,
+      label: String(document.getElementById('address-label').value || 'Home').trim().slice(0, 40) || 'Home',
+      full_name: String(document.getElementById('address-full-name').value || '').trim(),
+      phone: String(document.getElementById('address-phone').value || '').trim(),
+      governorate: String(document.getElementById('address-governorate').value || '').trim(),
+      city: String(document.getElementById('address-city').value || '').trim(),
+      street: String(document.getElementById('address-street').value || '').trim(),
+      building: String(document.getElementById('address-building').value || '').trim(),
+      apartment: String(document.getElementById('address-apartment').value || '').trim(),
+      address: String(document.getElementById('address-address').value || '').trim(),
+      notes: String(document.getElementById('address-notes').value || '').trim(),
+      is_default: Boolean(document.getElementById('address-default').checked) || state.addresses.length === 0
+    };
+    if (!payload.full_name || !payload.phone || !payload.governorate || !payload.city || !payload.street || !payload.building || !payload.address) {
+      setAddressBusy('Full name, phone, governorate, city, street, building and the full delivery address are required.');
+      return;
+    }
+    const editingId = document.getElementById('address-id').value;
+    button.disabled = true;
+    button.textContent = 'Saving…';
+    setAddressBusy('');
+    try {
+      const client = db();
+      if (payload.is_default) {
+        const { error: clearError } = await client.from('addresses').update({ is_default: false }).eq('user_id', state.user.id);
+        if (clearError) throw clearError;
+      }
+      let result;
+      if (editingId) {
+        result = await client.from('addresses').update(payload).eq('id', editingId).eq('user_id', state.user.id).select('*').single();
+      } else {
+        result = await client.from('addresses').insert(payload).select('*').single();
+      }
+      if (result.error) throw result.error;
+      closeAddressForm();
+      await loadAddresses();
+      toast(editingId ? 'Address updated.' : 'Address saved.');
+    } catch (error) {
+      setAddressBusy(error.message || 'Could not save this address.');
+    } finally {
+      button.disabled = false;
+      button.textContent = editingId ? 'Update address' : 'Save address';
+    }
+  }
+
+  async function makeDefaultAddress(id) {
+    if (!state.user) return;
+    try {
+      const client = db();
+      const { error: clearError } = await client.from('addresses').update({ is_default: false }).eq('user_id', state.user.id);
+      if (clearError) throw clearError;
+      const { error } = await client.from('addresses').update({ is_default: true }).eq('id', id).eq('user_id', state.user.id);
+      if (error) throw error;
+      await loadAddresses();
+      toast('Default delivery address updated.');
+    } catch (error) {
+      setAddressBusy(error.message || 'Could not update the default address.');
+    }
+  }
+
+  async function deleteAddress(id) {
+    if (!state.user) return;
+    if (!window.confirm('Delete this saved address?')) return;
+    try {
+      const { error } = await db().from('addresses').delete().eq('id', id).eq('user_id', state.user.id);
+      if (error) throw error;
+      const wasDefault = state.addresses.find(address => address.id === id)?.is_default;
+      await loadAddresses();
+      if (wasDefault && state.addresses.length) await makeDefaultAddress(state.addresses[0].id);
+      toast('Address deleted.');
+    } catch (error) {
+      setAddressBusy(error.message || 'Could not delete this address.');
+    }
+  }
+
+  function renderWishlist() {
+    const grid = document.getElementById('account-wishlist');
+    const empty = document.getElementById('account-wishlist-empty');
+    if (!grid) return;
+    state.products = Array.isArray(window.HFD_PRODUCTS) ? window.HFD_PRODUCTS : [];
+    const ids = readWishlist();
+    const items = ids.map(id => state.products.find(product => String(product.id) === String(id))).filter(Boolean);
+    setText('stat-wishlist', String(ids.length));
+    if (!ids.length) {
+      grid.innerHTML = '';
+      if (empty) empty.hidden = false;
+      return;
+    }
+    if (!items.length) {
+      grid.innerHTML = '';
+      if (empty) {
+        empty.hidden = false;
+        empty.innerHTML = '<h3>Loading saved pieces…</h3><p>Your wishlist is saved on this device and will appear here once the catalogue loads.</p>';
+      }
+      return;
+    }
+    if (empty) empty.hidden = true;
+    grid.innerHTML = items.map(product => {
+      const image = product.image || (product.images || [])[0] || 'images/product-placeholder.svg';
+      return '<article class="account-wish-card">'
+        + '<a href="product.html?id=' + encodeURIComponent(product.id) + '"><img src="' + esc(image) + '" alt="' + esc(product.name) + '" loading="lazy" onerror="this.onerror=null;this.src=\'images/product-placeholder.svg\'"></a>'
+        + '<div class="account-wish-card__body"><a href="product.html?id=' + encodeURIComponent(product.id) + '"><strong>' + esc(product.name) + '</strong></a>'
+        + '<small>' + esc(product.categoryName || 'HFD collection') + '</small>'
+        + '<span>' + money(product.price) + '</span></div>'
+        + '<button type="button" class="account-wish-remove" data-wishlist-remove="' + esc(product.id) + '" aria-label="Remove ' + esc(product.name) + ' from wishlist">Remove</button>'
+        + '</article>';
+    }).join('');
+    $$('[data-wishlist-remove]', grid).forEach(button => button.addEventListener('click', () => {
+      writeWishlist(readWishlist().filter(id => String(id) !== String(button.dataset.wishlistRemove)));
+      renderWishlist();
+    }));
+  }
+
+  async function loadProfile() {
+    const client = db();
+    if (!client || !state.user) return;
+    try {
+      const { data, error } = await client.from('profiles').select('role,full_name,phone').eq('id', state.user.id).maybeSingle();
+      if (!error && data) state.profile = data;
+      state.role = data?.role || state.role || null;
+    } catch (error) {
+      console.warn('HFD profile lookup skipped:', error.message);
+    }
+  }
+
+  function renderStats() {
+    setText('stat-orders', String(state.orders.length));
+    setText('stat-addresses', String(state.addresses.length));
+    setText('stat-wishlist', String(readWishlist().length));
+  }
+
+  async function saveProfile(event) {
+    event.preventDefault();
+    if (!state.user) return;
+    const button = document.getElementById('save-profile-btn');
+    const name = String(document.getElementById('profile-full-name').value || '').trim().slice(0, 120);
+    const phone = String(document.getElementById('profile-phone').value || '').trim().slice(0, 40);
+    if (!name) { toast('Enter your full name.'); return; }
+    button.disabled = true;
+    button.textContent = 'Saving…';
+    try {
+      const client = db();
+      const { error } = await client.from('profiles').update({ full_name: name, phone }).eq('id', state.user.id);
+      if (error) throw error;
+      const { error: authError } = await client.auth.updateUser({ data: { full_name: name, phone } });
+      if (authError) throw authError;
+      state.profile = { ...(state.profile || {}), full_name: name, phone };
+      updateIdentity();
+      toast('Profile updated.');
+    } catch (error) {
+      toast(error.message || 'Could not update your profile.');
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Save profile';
+    }
+  }
+
+  async function saveAccountPassword(event) {
+    event.preventDefault();
+    const message = document.getElementById('account-password-message');
+    const button = document.getElementById('save-account-password');
+    const password = document.getElementById('account-new-password').value;
+    const confirm = document.getElementById('account-confirm-password').value;
+    if (message) message.textContent = '';
+    if (password.length < 8) { if (message) message.textContent = 'Password must be at least 8 characters.'; return; }
+    if (password !== confirm) { if (message) message.textContent = 'The passwords do not match.'; return; }
+    if (!window.HFD_AUTH?.updatePassword) { if (message) message.textContent = 'The account service is not ready. Refresh the page and try again.'; return; }
+    button.disabled = true;
+    button.textContent = 'Updating…';
+    try {
+      await window.HFD_AUTH.updatePassword(password);
+      document.getElementById('account-password-form').reset();
+      if (message) message.textContent = 'Your password has been updated successfully.';
+      toast('Password updated.');
+    } catch (error) {
+      if (message) message.textContent = error.message || 'Could not update the password.';
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Update password';
+    }
+  }
+
+  function showRecoveryForm() {
+    const panel = document.getElementById('password-recovery-panel');
+    if (!panel) return;
+    panel.hidden = false;
+    panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function bindRecovery() {
+    const recoveryForm = document.getElementById('password-recovery-form');
+    const recoveryMessage = document.getElementById('password-recovery-message');
+    const saveButton = document.getElementById('save-new-password');
+    if (!recoveryForm) return;
+    window.addEventListener('hfd:password-recovery', showRecoveryForm);
+    recoveryForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      recoveryMessage.textContent = '';
+      const password = document.getElementById('new-password').value;
+      const confirm = document.getElementById('confirm-password').value;
+      if (password.length < 8) { recoveryMessage.textContent = 'Password must be at least 8 characters.'; return; }
+      if (password !== confirm) { recoveryMessage.textContent = 'The passwords do not match.'; return; }
+      if (!window.HFD_AUTH?.updatePassword) { recoveryMessage.textContent = 'The account service is not ready. Refresh the page and try again.'; return; }
+      saveButton.disabled = true;
+      saveButton.textContent = 'Saving…';
+      try {
+        await window.HFD_AUTH.updatePassword(password);
+        recoveryMessage.textContent = 'Your password has been updated successfully.';
+        recoveryForm.reset();
+        sessionStorage.removeItem('hfd-password-recovery');
+        history.replaceState(null, document.title, location.pathname + location.search);
+        window.setTimeout(() => { document.getElementById('password-recovery-panel').hidden = true; }, 1200);
+      } catch (error) {
+        recoveryMessage.textContent = error.message || 'Could not update the password. Please request a new recovery email.';
+      } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = 'Save new password';
+      }
+    });
+  }
+
+  async function detectRecovery() {
+    try {
+      const recoveryHash = new URLSearchParams(location.hash.replace(/^#/, ''));
+      const hasRecoveryHash = recoveryHash.get('type') === 'recovery';
+      if (window.HFD_SUPABASE) {
+        const { data: { session } } = await window.HFD_SUPABASE.auth.getSession();
+        const recoveryFlag = sessionStorage.getItem('hfd-password-recovery') === '1';
+        if ((hasRecoveryHash || recoveryFlag) && session) showRecoveryForm();
+        else if (!recoveryFlag) sessionStorage.removeItem('hfd-password-recovery');
+      } else {
+        sessionStorage.removeItem('hfd-password-recovery');
+      }
+    } catch (error) {
+      console.warn('Password recovery session check:', error);
+    }
+  }
+
+  function showGate() {
+    const gate = document.getElementById('account-gate');
+    const app = document.getElementById('account-app');
+    if (gate) gate.hidden = false;
+    if (app) app.hidden = true;
+    setText('account-welcome', 'Sign in to view your HFD account.');
+  }
+
+  async function boot() {
+    bindRecovery();
+    await detectRecovery();
+    const gate = document.getElementById('account-gate');
+    const app = document.getElementById('account-app');
+    const client = db();
+    if (!client) {
+      showGate();
+      if (gate) gate.querySelector('.account-empty').innerHTML = '<h3>Account service unavailable</h3><p>Supabase is not configured for this deployment. Add the public configuration in <code>supabase/config.js</code>.</p>';
+      return;
+    }
+
+    const { data: { session } } = await client.auth.getSession();
+    const user = session?.user;
+    if (!user) { showGate(); return; }
+    state.user = user;
+    if (app) app.hidden = false;
+    if (gate) gate.hidden = true;
+
+    // Delegated so dynamically rendered "View details" buttons always work.
+    document.addEventListener('click', event => {
+      const tabButton = event.target.closest('[data-account-tab]');
+      if (!tabButton) return;
+      event.preventDefault();
+      showTab(tabButton.dataset.accountTab);
+    });
+    document.getElementById('refresh-orders')?.addEventListener('click', loadOrders);
+    document.getElementById('add-address-btn')?.addEventListener('click', () => openAddressForm());
+    document.getElementById('cancel-address-btn')?.addEventListener('click', closeAddressForm);
+    document.getElementById('address-form')?.addEventListener('submit', saveAddress);
+    document.getElementById('profile-form')?.addEventListener('submit', saveProfile);
+    document.getElementById('account-password-form')?.addEventListener('submit', saveAccountPassword);
+    document.getElementById('logout-button')?.addEventListener('click', async () => {
+      try { await window.HFD_AUTH?.signOut(); } catch { await client.auth.signOut(); location.href = 'index.html'; }
+    });
+    document.getElementById('address-list')?.addEventListener('click', event => {
+      const edit = event.target.closest('[data-address-edit]')?.dataset.addressEdit;
+      const makeDefault = event.target.closest('[data-address-default]')?.dataset.addressDefault;
+      const remove = event.target.closest('[data-address-delete]')?.dataset.addressDelete;
+      if (edit) openAddressForm(state.addresses.find(address => String(address.id) === String(edit)));
+      if (makeDefault) makeDefaultAddress(makeDefault);
+      if (remove) deleteAddress(remove);
+    });
+
+    await loadProfile();
+    updateIdentity();
+    renderStats();
+    populateGovernorates();
+
+    const hash = String(location.hash || '').replace('#', '').toLowerCase();
+    const params = new URLSearchParams(location.search);
+    const placed = params.get('order') === 'placed';
+    const initialTab = placed ? 'orders' : (['overview', 'orders', 'addresses', 'wishlist', 'profile'].includes(hash) ? hash : 'overview');
+    showTab(initialTab, { updateHash: !placed });
+
+    if (placed) {
+      const message = document.getElementById('order-placed-msg');
+      if (message) {
+        message.hidden = false;
+        try {
+          const lastOrder = JSON.parse(localStorage.getItem('hfd-last-order') || 'null');
+          const iso = lastOrder?.estimated_delivery_date || lastOrder?.shipping_address?.estimated_delivery_date;
+          if (iso) message.textContent = 'Your order has been placed. Estimated delivery: ' + fmtDate(iso) + '. We will contact you to confirm delivery.';
+        } catch { /* Keep the default confirmation copy. */ }
+      }
+    }
+
+    await Promise.all([loadOrders(), loadAddresses()]);
+    renderWishlist();
+    renderStats();
+    window.addEventListener('hfd:products-updated', () => {
+      state.products = Array.isArray(window.HFD_PRODUCTS) ? window.HFD_PRODUCTS : [];
+      renderWishlist();
+    });
+    window.addEventListener('hfd:account-updated', event => {
+      if (event.detail?.role) { state.role = event.detail.role; updateIdentity(); }
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  else boot();
+})();
+</script>
+  <script src="assets/js/hfd-guidance.js"></script>
+  <script src="assets/js/announcement-reel.js"></script>
+</body>
+</html>
+
+
+
+
+
+

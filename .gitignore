@@ -1,0 +1,10 @@
+server/.env
+server/.data/
+node_modules/
+.DS_Store
+.env
+.env.*
+*.env
+*.log
+backups/
+server/0101.env

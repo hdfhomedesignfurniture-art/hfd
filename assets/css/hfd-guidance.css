@@ -1,0 +1,181 @@
+[data-hfd-guidance-widget] {
+  position: relative;
+  z-index: 10020;
+  font-family: Arial, Helvetica, sans-serif;
+  /* The wrapper must never intercept clicks meant for the fixed social
+     shortcut beneath it. Only the Help trigger and its panel receive input. */
+  pointer-events: none;
+}
+
+/* Help / Tips sits beside the fixed social button on the same bottom row.
+   The social width is measured in JS so the two stay separated without
+   overlapping or click-through, including on the mobile 54px button. */
+#hfd-guidance-help {
+  position: fixed;
+  z-index: 10021;
+  right: calc(max(22px, env(safe-area-inset-right)) + var(--hfd-guidance-social-width, 58px) + 12px);
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + (var(--hfd-guidance-social-main-height, 58px) - 44px) / 2);
+  min-height: 44px;
+  padding: 11px 16px;
+  border: 1px solid #29302b;
+  border-radius: 999px;
+  background: #29302b;
+  color: #fff;
+  font: 650 13px/1.2 Arial, Helvetica, sans-serif;
+  box-shadow: 0 8px 26px rgba(27, 35, 29, .2);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+#hfd-guidance-panel {
+  position: fixed;
+  z-index: 10022;
+  right: max(22px, env(safe-area-inset-right));
+  /* Open above the complete social stack (main button plus expanded links)
+     so the panel never covers or intercepts the social links. */
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + var(--hfd-guidance-social-height, 58px) + 12px);
+  width: min(390px, calc(100% - 28px));
+  max-height: min(72vh, 660px, calc(100dvh - max(18px, env(safe-area-inset-bottom)) - var(--hfd-guidance-social-height, 58px) - 36px));
+  overflow: auto;
+  padding: 18px;
+  border: 1px solid #ded9cf;
+  border-radius: 16px;
+  background: #fff;
+  color: #282b27;
+  box-shadow: 0 16px 48px rgba(27, 35, 29, .2);
+  font: 400 13px/1.6 Arial, Helvetica, sans-serif;
+  pointer-events: auto;
+  overscroll-behavior: contain;
+}
+
+#hfd-guidance-panel[hidden] {
+  display: none;
+}
+
+.hfd-guidance-panel-head,
+.hfd-guidance-actions {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hfd-guidance-kicker {
+  margin: 0 0 3px;
+  color: #8d7449;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+
+#hfd-guidance-title {
+  margin: 0;
+  font: 500 20px/1.25 Georgia, "Times New Roman", serif;
+}
+
+#hfd-guidance-close,
+.hfd-guidance-actions button {
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid #ded9cf;
+  border-radius: 999px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+#hfd-guidance-close {
+  min-width: 38px;
+  padding: 4px;
+  font-size: 21px;
+  line-height: 1;
+}
+
+.hfd-guidance-intro {
+  margin: 14px 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #f7f4ed;
+}
+
+#hfd-guidance-purpose {
+  margin: 12px 0;
+}
+
+#hfd-guidance-steps {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0 16px;
+  padding-inline-start: 22px;
+}
+
+.hfd-guidance-actions {
+  flex-wrap: wrap;
+}
+
+.hfd-guidance-actions button:first-child {
+  border-color: #29302b;
+  background: #29302b;
+  color: #fff;
+}
+
+.hfd-guidance-walkthrough-status {
+  min-height: 1.4em;
+  margin: 8px 0;
+  color: #725d39;
+}
+
+.hfd-guidance-controls {
+  margin-top: 12px;
+  border-top: 1px solid #eeeae2;
+  padding-top: 10px;
+}
+
+.hfd-guidance-controls summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+#hfd-guidance-control-list {
+  display: grid;
+  gap: 10px;
+  max-height: 230px;
+  overflow: auto;
+  padding-inline-start: 20px;
+}
+
+#hfd-guidance-control-list li {
+  padding-inline-start: 2px;
+}
+
+#hfd-guidance-control-list strong,
+#hfd-guidance-control-list span {
+  display: block;
+}
+
+.hfd-guidance-target {
+  outline: 3px solid #b89459 !important;
+  outline-offset: 3px !important;
+  scroll-margin: 100px;
+}
+
+@media (max-width: 600px) {
+  /* Mobile social shortcut: 54px button at 14px/12px insets. */
+  #hfd-guidance-help {
+    right: calc(max(14px, env(safe-area-inset-right)) + var(--hfd-guidance-social-width, 54px) + 10px);
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + (var(--hfd-guidance-social-main-height, 54px) - 44px) / 2);
+    padding: 10px 14px;
+  }
+  #hfd-guidance-panel {
+    right: max(14px, env(safe-area-inset-right));
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--hfd-guidance-social-height, 54px) + 10px);
+    max-height: min(68vh, 620px, calc(100dvh - max(12px, env(safe-area-inset-bottom)) - var(--hfd-guidance-social-height, 54px) - 26px));
+  }
+}
+
+@media (max-height: 480px) {
+  #hfd-guidance-panel {
+    max-height: max(80px, calc(100dvh - max(12px, env(safe-area-inset-bottom)) - var(--hfd-guidance-social-height, 58px) - 26px));
+  }
+}

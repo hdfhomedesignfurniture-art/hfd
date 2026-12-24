@@ -1,0 +1,58 @@
+function asNumber(value, fallback = 0) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function normalizeZones(zones) {
+  const src = Array.isArray(zones) ? zones : [];
+  return src.map((z, i) => ({
+    id: String(z.id || `zone-${i + 1}`).trim().slice(0, 60) || `zone-${i + 1}`,
+    name: String(z.name || `Zone ${i + 1}`).trim().slice(0, 120) || `Zone ${i + 1}`,
+    fee: Math.max(0, asNumber(z.fee, 0)),
+    eta: String(z.eta || "").trim().slice(0, 120),
+    active: z.active !== false
+  })).filter(z => z.name);
+}
+
+function normalizeOptions(options) {
+  const src = Array.isArray(options) ? options : [];
+  const normalized = src.map((o, i) => ({
+    id: String(o.id || `option-${i + 1}`).trim().slice(0, 60) || `option-${i + 1}`,
+    name: String(o.name || `Option ${i + 1}`).trim().slice(0, 120) || `Option ${i + 1}`,
+    fee_adjustment: Math.max(0, asNumber(o.fee_adjustment, 0)),
+    active: o.active !== false
+  })).filter(o => o.name);
+  return normalized.length ? normalized : [{ id: "standard", name: "Standard delivery", fee_adjustment: 0, active: true }];
+}
+
+function normalizeShippingSettings(input = {}) {
+  return {
+    id: "default",
+    is_active: input.is_active !== false,
+    currency: "EGP",
+    free_shipping_threshold: Math.max(0, asNumber(input.free_shipping_threshold, 25000)),
+    default_fee: Math.max(0, asNumber(input.default_fee, 250)),
+    zones: normalizeZones(input.zones),
+    options: normalizeOptions(input.options),
+    updated_at: new Date().toISOString()
+  };
+}
+
+function calculateShipping(subtotal, settings, zoneId, optionId) {
+  const zones = normalizeZones(settings?.zones).filter(z => z.active);
+  const options = normalizeOptions(settings?.options).filter(o => o.active);
+  const zone = zones.find(z => z.id === zoneId) || zones[0] || null;
+  const option = options.find(o => o.id === optionId) || options[0] || null;
+  const threshold = Math.max(0, asNumber(settings?.free_shipping_threshold, 25000));
+  const base = zone ? Math.max(0, asNumber(zone.fee, 0)) : Math.max(0, asNumber(settings?.default_fee, 0));
+  const adj = option ? Math.max(0, asNumber(option.fee_adjustment, 0)) : 0;
+  const fee = subtotal >= threshold ? 0 : base + adj;
+  return {
+    shipping_fee: fee,
+    zone: zone ? { id: zone.id, name: zone.name, eta: zone.eta } : null,
+    option: option ? { id: option.id, name: option.name } : null
+  };
+}
+
+module.exports = { normalizeShippingSettings, calculateShipping, normalizeZones, normalizeOptions };
+

@@ -1,0 +1,36 @@
+{
+  "name": "hfd-home-furniture-designs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HFD storefront with an optional secure AI room-design backend",
+  "main": "server/app.js",
+  "scripts": {
+    "start": "node server/start.js",
+    "stop": "node server/stop.js",
+    "worker:ai-studio": "node server/ai-studio-worker.js",
+    "doctor": "node server/doctor.js",
+    "start:direct": "node server/app.js",
+    "verify:import": "node scripts/verify-product-import-e2e.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "optionalDependencies": {
+    "sharp": "^0.33.5"
+  },
+  "dependencies": {
+    "@fal-ai/client": "^1.11.0",
+    "@mlightcad/libredwg-converter": "^3.16.26",
+    "@napi-rs/canvas": "^1.2.1",
+    "@supabase/supabase-js": "^2.120.0",
+    "dotenv": "^18.0.10",
+    "dxf-parser": "^1.1.2",
+    "exceljs": "^4.4.0",
+    "pdfjs-dist": "^6.5.438",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "supabase": "^3.8.0"
+  }
+}

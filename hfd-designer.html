@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>HFD Designer | Home Furniture Designs</title>
+  <link rel="icon" href="images/favicon.png" type="image/png">
+  <link rel="stylesheet" href="assets/css/store.css">
+  <link rel="stylesheet" href="assets/css/hfd-premium.css">
+  <link rel="stylesheet" href="assets/css/hfd-designer.css">
+  <link rel="stylesheet" href="assets/css/hfd-brand.css">
+  <link rel="stylesheet" href="assets/css/announcement-reel.css">
+  <link rel="stylesheet" href="assets/css/hfd-luxury-redesign.css">
+</head>
+<body data-page="hfd-designer">
+  <div class="announcement" data-announcement-reel aria-label="Store announcements"></div>
+  <header class="site-header"><div class="header-inner">
+    <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+    <a class="brand" href="index.html" aria-label="HFD Home Furniture Designs"><img src="images/logo.png" alt="HFD Home Furniture Designs" class="brand-logo"></a>
+    <button class="nav-search-button" type="button" data-search-open aria-label="Search products">⌕</button>
+    <nav class="nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="hfd-designer.html" class="active" aria-current="page">HFD Designer</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav>
+    <div class="header-actions"><a href="login.html" class="account-link" data-account-link aria-label="Login"> <svg class="account-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5.8 20c.7-4 3-6 6.2-6s5.5 2 6.2 6"/></svg> </a><a href="wishlist.html" class="wishlist-header" aria-label="Wishlist"> <svg class="wishlist-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 5.8a5 5 0 0 0-7.1 0L12 7.5l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21l8.8-8.1a5 5 0 0 0 0-7.1Z"/></svg> <span data-wishlist-count>0</span></a><a href="cart.html" class="cart-link" aria-label="Shopping cart"> <svg class="cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2l2.1 9.1a2 2 0 0 0 1.95 1.55h7.8a2 2 0 0 0 1.9-1.4L21 8H6.2"/><path d="M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm8 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg> <span class="cart-count" data-cart-count>0</span></a></div>
+    <nav class="mobile-nav" aria-label="Mobile navigation"><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="hfd-designer.html" class="active" aria-current="page">HFD Designer</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav>
+  </div></header>
+
+  <main class="designer-new">
+    <section class="designer-home" id="designer-home">
+      <div class="designer-heading">
+        <span class="designer-eyebrow">HFD Designer</span>
+        <h1>Bring Your Space to Life with AI</h1>
+        <p>Upload a photo or your floor plan and let AI transform your space into something extraordinary.</p>
+      </div>
+      <div class="designer-options">
+        <a class="designer-option" href="hfd-designer-photo.html" data-designer-start="photo">
+          <span class="designer-option-index">01</span><span class="designer-option-icon" aria-hidden="true">⌂</span>
+          <strong>Design Your Room</strong><small>Upload or capture an existing room</small>
+          <span class="designer-option-action">Choose photo <b aria-hidden="true">→</b></span>
+        </a>
+        <a class="designer-option" href="hfd-designer-floor-plan.html" data-designer-start="floor-plan">
+          <span class="designer-option-index">02</span><span class="designer-option-icon" aria-hidden="true">▦</span>
+          <strong>Design Floor Plan</strong><small>Upload PDF, PNG, JPG or DXF</small>
+          <span class="designer-option-action">Choose floor plan <b aria-hidden="true">→</b></span>
+        </a>
+      </div>
+    </section>
+
+    <section class="designer-workspace" id="designer-workspace" hidden>
+      <div class="designer-workspace-head">
+        <button class="designer-back" type="button" id="designer-back">← Back</button>
+        <div><span id="designer-mode-label">Design Your Room</span><h2 id="designer-workspace-title">Configure your space</h2></div>
+        <button class="designer-reset" type="button" id="designer-reset">Reset</button>
+      </div>
+      <div class="designer-workspace-grid">
+        <div class="designer-controls">
+          <label class="designer-upload" id="designer-upload">
+            <input id="designer-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <input id="designer-camera" type="file" accept="image/jpeg,image/png" capture="environment" hidden>
+            <span class="designer-upload-empty" id="designer-upload-empty">
+              <span class="designer-upload-icon" aria-hidden="true">＋</span>
+              <strong id="designer-upload-title">Upload a room photo</strong>
+              <small id="designer-upload-help">JPG, JPEG, PNG or WebP · 20 MB maximum</small>
+            </span>
+          </label>
+          <div class="designer-upload-actions" id="designer-upload-actions" hidden>
+            <button type="button" id="designer-replace">Replace</button>
+            <button type="button" id="designer-remove">Remove</button>
+            <button type="button" id="designer-retry" hidden>Retry upload</button>
+          </div>
+          <button type="button" class="designer-camera-button" id="designer-camera-button">Take a photo</button>
+          <div class="designer-room-review" id="designer-room-review" hidden>
+            <strong>Detected rooms</strong><div id="designer-room-list"></div>
+            <small>AI and CAD suggestions are not verified measurements.</small>
+          </div>
+          <div class="designer-fields">
+            <label>What interior design style do you prefer?<select id="designer-style"><option>Modern Minimalist</option><option>Contemporary</option><option>Scandinavian</option><option>Modern Luxury</option><option>Japandi</option><option>Classic</option><option>Industrial</option><option>Organic Modern</option><option>Other</option></select></label>
+            <label>Room type<select id="designer-room-type"><option>Living Room</option><option>Bedroom</option><option>Master Bedroom</option><option>Dining Room</option><option>Kitchen</option><option>Bathroom</option><option>Home Office</option><option>Guest Room</option><option>Kids Room</option><option>Outdoor Space</option><option>Other</option></select></label>
+            <fieldset class="designer-palette-field">
+              <legend>Color preference</legend>
+              <div class="designer-palette-grid" id="designer-palette-grid">
+                <button type="button" class="designer-palette" data-palette="Neutral" aria-pressed="false"><span class="designer-palette-swatches"><i style="--swatch:#ece8df"></i><i style="--swatch:#c9c1b3"></i><i style="--swatch:#9d9588"></i></span><strong>Neutral</strong></button>
+                <button type="button" class="designer-palette" data-palette="Warm" aria-pressed="false"><span class="designer-palette-swatches"><i style="--swatch:#f1d2a8"></i><i style="--swatch:#c99067"></i><i style="--swatch:#7d4f3a"></i></span><strong>Warm</strong></button>
+                <button type="button" class="designer-palette" data-palette="Cool" aria-pressed="false"><span class="designer-palette-swatches"><i style="--swatch:#dce7ea"></i><i style="--swatch:#9bb7c2"></i><i style="--swatch:#55727d"></i></span><strong>Cool</strong></button>
+                <button type="button" class="designer-palette" data-palette="Earthy" aria-pressed="false"><span class="designer-palette-swatches"><i style="--swatch:#d1c09d"></i><i style="--swatch:#92775a"></i><i style="--swatch:#53624a"></i></span><strong>Earthy</strong></button>
+                <button type="button" class="designer-palette" data-palette="Dark" aria-pressed="false"><span class="designer-palette-swatches"><i style="--swatch:#4b4b46"></i><i style="--swatch:#252824"></i><i style="--swatch:#10110f"></i></span><strong>Dark</strong></button>
+                <button type="button" class="designer-palette" data-palette="Custom" aria-pressed="false"><span class="designer-palette-custom">＋</span><strong>Custom color</strong></button>
+              </div>
+              <div class="designer-custom-colors" id="designer-custom-colors" hidden>
+                <label class="designer-custom-color-picker" for="designer-custom-color">Choose any color<input id="designer-custom-color" type="color" value="#92754b"></label>
+                <button type="button" id="designer-add-custom-color">Add color</button>
+                <div class="designer-custom-color-list" id="designer-custom-color-list"></div>
+              </div>
+              <output class="designer-selected-colors" id="designer-selected-colors" aria-live="polite"></output>
+            </fieldset>
+            <label>Budget<input id="designer-budget" type="text" maxlength="80" placeholder="Optional"></label>
+            <label class="designer-instructions">Additional instructions<textarea id="designer-instructions" maxlength="2000" rows="3" placeholder="Describe what should stay or change"></textarea></label>
+          </div>
+          <button class="designer-generate" id="designer-generate" type="button" disabled>Generate design <span aria-hidden="true">→</span></button>
+          <p class="designer-status" id="designer-status" role="status" aria-live="polite"></p>
+          <details class="designer-diagnostics" id="designer-diagnostics">
+            <summary>AI activity and troubleshooting</summary>
+            <p>See whether the server accepted your request and whether the AI job is still running.</p>
+            <ol id="designer-activity-log" aria-live="polite" aria-relevant="additions"></ol>
+          </details>
+        </div>
+        <div class="designer-result">
+          <div class="designer-result-empty" id="designer-result-empty"><span aria-hidden="true">◇</span><strong>Your design will appear here</strong><small>Preview images include an HFD watermark.</small></div>
+          <img id="designer-result-image" alt="Generated HFD interior design preview" hidden>
+          <div class="designer-result-actions" id="designer-result-actions" hidden><button type="button" id="designer-regenerate">Retry generation</button><button type="button" id="designer-download">Download original</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="container"><div class="copyright">© 2026 HFD Home Furniture Designs. All rights reserved.</div></div></footer>
+  <div class="hfd-social-shortcut" aria-label="HFD social media">
+    <button class="hfd-social-main" type="button" aria-label="Open HFD social links" aria-expanded="false"><img src="images/logo.png" alt="HFD"></button>
+    <div class="hfd-social-links">
+      <a data-hfd-social="whatsapp" aria-label="WhatsApp Sales &amp; Support"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11.8 11.8 0 0 0 2 17.7L.5 23.5l6-1.6A11.8 11.8 0 0 0 20.5 3.5ZM12 21a9.7 9.7 0 0 1-4.9-1.3l-.4-.2-3.6 1 1-3.5-.2-.4A9.7 9.7 0 1 1 12 21Zm5.3-7.3c-.3-.2-1.7-.8-.2-.9l-2-.9c-.2-.1-.5-.2-.7.2l-.8.9c-.2.3-.3.2-.6.1a7.9 7.9 0 0 1-2.3-1.4 8.6 8.6 0 0 1-1.6-2c-.2-.3 0-.5.1-.6l.5-.6.2-.5c.1-.2 0-.4 0-.6l-.9-2.1c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.6.1-.9.4s-1.2 1.2-1.2 2.8 1.2 3.2 1.4 3.4a11 11 0 0 0 4.2 3.7c.6.3 1.1.5 1.5.6.6.2 1.2.2 1.7.1.5-.1 1.7-.7 1.9-1.4s.2-1.3.2-1.4-.2-.3-.5-.4Z"/></svg></a>
+      <a data-hfd-social="facebook" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07Z"/></svg></a>
+      <a data-hfd-social="instagram" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2.2A2.8 2.8 0 0 0 4.2 7v10A2.8 2.8 0 0 0 7 19.8h10a2.8 2.8 0 0 0 2.8-2.8V7A2.8 2.8 0 0 0 17 4.2H7Zm5 3.1a4.7 4.7 0 1 1 0 9.4 4.7 4.7 0 0 1 0-9.4Zm0 2.2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Zm5.1-3.5a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Z"/></svg></a>
+    </div>
+  </div>
+  <div class="toast" role="status" aria-live="polite"></div>
+  <div class="designer-loader" id="designer-loader" hidden role="status" aria-live="polite">
+    <div class="designer-loader-card">
+      <img src="images/logo.png" alt="HFD">
+      <strong id="designer-loader-message">Preparing your space...</strong>
+      <div class="designer-loader-progress" id="designer-loader-progress" hidden><span id="designer-loader-progress-bar"></span></div>
+      <small id="designer-loader-percent" hidden></small>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase/config.js"></script>
+  <script src="assets/js/hfd-categories.js"></script>
+  <script src="assets/js/hfd-supabase.js"></script>
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/hfd-shell.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/hfd-social.js"></script>
+  <script src="assets/js/hfd-guidance.js"></script>
+  <script src="assets/js/hfd-designer-catalog.js"></script><script src="assets/js/hfd-designer.js"></script>
+  <script src="assets/js/announcement-reel.js"></script>
+</body>
+</html>
+
+
+
+
+
+

@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#322D29">
+  <title>HFD Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/admin-dashboard.css">
+  <link rel="stylesheet" href="assets/css/hfd-brand.css">
+  <link rel="stylesheet" href="assets/css/announcement-reel.css">
+  <link rel="stylesheet" href="assets/css/hfd-luxury-redesign.css">
+</head>
+<body>
+  <div class="scrim" id="scrim"></div>
+  <div class="admin-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Admin navigation">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">HFD</span>
+        <span><span class="brand-name">HFD Admin</span><span class="brand-sub">Furniture Management</span></span>
+      </a>
+      <nav class="nav" id="sidebar-nav">
+        <button class="nav-item active" data-section="dashboard"><svg viewBox="0 0 24 24"><path d="M3 11.5L12 4l9 7.5"/><path d="M5 10.5V20h14v-9.5"/></svg><span class="nav-label">Dashboard</span></button>
+        <button class="nav-item" data-section="products"><svg viewBox="0 0 24 24"><path d="M20 7l-8 4-8-4m16 0l-8-4-8 4m16 0v10l-8 4m0-10v10m0-10L4 7m0 0v10l8 4"/></svg><span class="nav-label">Products</span></button>
+        <button class="nav-item" data-section="hero"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M7 15h5"/></svg><span class="nav-label">Hero Banner Ads</span></button>
+        <button class="nav-item" data-section="announcements"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 12h16M4 16h10"/><path d="M2 5h20v14H2z"/></svg><span class="nav-label">Announcement Bar</span></button>
+        <button class="nav-item" data-section="categories"><svg viewBox="0 0 24 24"><path d="M4 5h7v7H4zm9 0h7v4h-7zm0 7h7v7h-7zM4 15h7v4H4z"/></svg><span class="nav-label">Categories</span></button>
+        <button class="nav-item" data-section="orders"><svg viewBox="0 0 24 24"><path d="M7 4h10l2 4v12H5V8l2-4z"/><path d="M5 8h14M9 12h6"/></svg><span class="nav-label">Orders</span></button>
+        <button class="nav-item" data-section="customers"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg><span class="nav-label">Customers</span></button>
+        <button class="nav-item" data-section="inventory"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg><span class="nav-label">Inventory</span></button>
+        <button class="nav-item" data-section="analytics"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16l4-5 3 3 5-7"/></svg><span class="nav-label">Sales & Analytics</span></button>
+        <button class="nav-item" data-section="payments"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span class="nav-label">Payments</span></button>
+        <button class="nav-item" data-section="shipping"><svg viewBox="0 0 24 24"><path d="M1 3h15v13H1zM16 8h4l3 4v4h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><span class="nav-label">Shipping</span></button>
+        <button class="nav-item" data-section="music"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span class="nav-label">Music Management</span></button>
+        <button class="nav-item" data-section="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.7 1.7 0 004.6 15a1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1A1.7 1.7 0 004.6 9a1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1A1.7 1.7 0 009 4.6a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1A1.7 1.7 0 0019.4 9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg><span class="nav-label">Settings</span></button>
+      </nav>
+      <div class="sidebar-foot">
+        <button class="nav-item" id="logout-btn"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg><span class="nav-label">Logout</span></button>
+        <nav class="admin-social" aria-label="HFD official social channels">
+          <a data-hfd-social="facebook" target="_blank" rel="noopener noreferrer">Facebook</a>
+          <a data-hfd-social="instagram" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a data-hfd-social="whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp Sales &amp; Support</a>
+        </nav>
+        <small>HFD premium dashboard</small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="mobile-bar">
+        <button class="icon-btn" id="mobile-menu-btn" aria-label="Open menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <button class="icon-btn" id="mobile-collapse-btn" aria-label="Toggle sidebar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+      </div>
+
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">HFD Management</div>
+          <h1 class="page-title" id="page-title">Dashboard Overview</h1>
+          <p class="page-sub" id="page-sub">Welcome back. Here's what's happening in your HFD store today.</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="muted" id="today-date"></span>
+          <button class="icon-btn" id="notify-btn" aria-label="Notifications"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 006 8c0 7-3 7-3 7h18s-3 0-3-7M13.7 21a2 2 0 01-3.4 0"/></svg></button>
+          <button class="btn-ghost" id="refresh-btn">Refresh</button>
+          <a class="btn-ghost" href="index.html" target="_blank" rel="noopener">View Store</a>
+          <div class="profile-chip"><div class="avatar" id="admin-avatar">A</div><div class="profile-meta"><strong id="admin-name">Administrator</strong><span id="admin-email">admin@hfd</span></div></div>
+        </div>
+      </header>
+
+      <div id="status-banner" class="status-banner">Checking secure administrator access...</div>
+
+      <div id="admin-app" class="hidden">
+        <!-- DASHBOARD -->
+        <section class="section active" data-page="dashboard">
+          <div class="stats-grid" id="stats-grid">
+            <article class="stat-card"><div class="stat-label">Total Products</div><div class="stat-value" id="stat-products">0</div><div class="stat-meta"><span><i class="dot ok"></i><b id="stat-products-active">0</b> active</span><span><i class="dot warn"></i><b id="stat-products-inactive">0</b> inactive</span></div></article>
+            <article class="stat-card"><div class="stat-label">Total Orders</div><div class="stat-value" id="stat-orders">0</div><div class="stat-meta"><span><i class="dot warn"></i><b id="stat-orders-pending">0</b> pending</span><span><i class="dot ok"></i><b id="stat-orders-completed">0</b> completed</span></div></article>
+            <article class="stat-card"><div class="stat-label">Total Sales</div><div class="stat-value" id="stat-sales">EGP 0</div><div class="stat-meta"><span><i class="dot"></i><b id="stat-sales-count">0</b> paid orders</span><span id="stat-sales-note">EGP revenue</span></div></article>
+            <article class="stat-card"><div class="stat-label">Inventory Overview</div><div class="stat-value" id="stat-inventory">0</div><div class="stat-meta"><span><i class="dot warn"></i><b id="stat-low-stock">0</b> low stock</span><span><i class="dot danger"></i><b id="stat-out-stock">0</b> out of stock</span></div></article>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-head"><div><h2>Sales Overview</h2><p>Revenue from paid orders by recent period.</p></div></div>
+              <div id="sales-chart" class="chart-wrap"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><div><h2>Orders Overview</h2><p>Order volume by recent period.</p></div></div>
+              <div id="orders-chart" class="chart-wrap"></div>
+            </div>
+          </div>
+
+          <div class="grid-2-eq">
+            <div class="panel">
+              <div class="panel-head"><div><h3>Recent Orders</h3><p>Latest customer orders.</p></div><button class="btn-ghost" data-goto="orders">View all</button></div>
+              <div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead><tbody id="recent-orders-body"></tbody></table></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><div><h3>Best-Selling Products</h3><p>Based on order item quantities.</p></div></div>
+              <div class="list" id="best-sellers"></div>
+            </div>
+          </div>
+
+          <div class="grid-2-eq">
+            <div class="panel">
+              <div class="panel-head"><div><h3>Low Stock Products</h3><p>Products that need attention.</p></div><button class="btn-ghost" data-goto="inventory">Manage</button></div>
+              <div class="list" id="low-stock-list"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><div><h3>Latest Store Activity</h3><p>Recent order and catalogue updates.</p></div></div>
+              <div class="list" id="activity-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PRODUCTS -->
+        <section class="section" data-page="products">
+          <div class="panel">
+            <div class="panel-head"><div><h2>Product Management</h2><p>Create, edit, and manage your HFD catalogue.</p></div><div class="actions"><button class="btn-ghost" id="download-template-btn">Download Excel Template</button><button class="btn-ghost" id="import-products-btn">Import Excel</button><button class="btn" id="add-product-btn">Add New Product</button></div></div>
+            <input type="file" id="import-products-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+            <form id="product-form">
+              <input type="hidden" name="editing_original_id" id="editing-original-id">
+              <div class="form-grid">
+                <label class="field" id="product-sku-field" hidden>SKU (automatic, permanent)<input id="product-sku-display" disabled></label>
+                <label class="field">Product name<input name="name" required></label>
+                <label class="field">Category<select name="category" required><option value="">Select a category</option></select><small class="muted">Choose one of the seven HFD collections.</small></label>
+                <label class="field">Subcategory<select name="subcategory" disabled><option value="">Select a category first</option></select><small class="muted">Available options depend on the selected category.</small></label>
+                <label class="field span-2">Size / measurement<input name="size_text" type="text" placeholder="e.g. 180 cm, 180 x 90 cm, King Size, 200 × 160 × 75 cm"><small class="muted">Free text: numbers, dimensions, or named sizes are all accepted.</small></label>
+                <label class="field">Price (EGP)<input name="price" type="number" min="0" step="0.01" required></label>
+                <label class="field">Stock quantity<input name="stock" type="number" min="0" step="1" value="0"></label>
+                <label class="field">Status<select name="is_active"><option value="true">Active</option><option value="false">Inactive</option></select></label>
+                <div class="field span-2">
+                  <span class="field-label">Main product image</span>
+                  <div class="image-upload-field">
+                    <div class="image-preview" id="main-image-preview" hidden>
+                      <img id="main-image-preview-img" alt="Main product image preview">
+                      <button type="button" class="cv-remove" id="main-image-remove">Remove main image</button>
+                    </div>
+                    <input id="main-image-file" name="main_image_file" type="file" accept="image/png,image/jpeg,image/webp">
+                    <small class="muted">JPG, PNG or WebP up to 10 MB. This exact image is used on shop cards and the product page. Uploading a new file replaces it.</small>
+                    <input type="hidden" name="image_url" id="main-image-url">
+                    <input type="hidden" name="main_image_removed" id="main-image-removed" value="false">
+                  </div>
+                </div>
+                <label class="field span-2">Gallery images (up to 6)<input name="image_files" type="file" accept="image/png,image/jpeg,image/webp" multiple><small class="muted">Additional product photos. The first uploaded image becomes the main image when no main image is chosen.</small></label>
+                <label class="field span-2">Gallery image URLs (one per line, max 6)<textarea name="images" placeholder="https://..."></textarea></label>
+                <div class="field span-4">
+                  <span class="field-label">Colour variations</span>
+                  <p class="muted" style="margin:0 0 10px">Give every colour its own image set. The storefront and AI Studio use the exact colour image selected by the customer.</p>
+                  <div id="color-variants" class="color-variants"></div>
+                  <input type="hidden" name="color_variants" id="color-variants-json" value="[]">
+                  <div class="form-actions" style="justify-content:flex-start;margin-top:10px">
+                    <button type="button" class="btn-ghost" id="add-color-variant-btn">+ Add colour</button>
+                  </div>
+                </div>
+                <div class="field span-4">
+                  <span class="field-label">Sizes &amp; prices</span>
+                  <p class="muted" style="margin:0 0 10px">Add every available size with its own width, depth and height in centimetres and an individual price. Leave empty for one-size products.</p>
+                  <div id="size-variants" class="size-variants"></div>
+                  <input type="hidden" name="size_variants" id="size-variants-json" value="[]">
+                  <div class="form-actions" style="justify-content:flex-start;margin-top:10px">
+                    <button type="button" class="btn-ghost" id="add-size-variant-btn">+ Add size</button>
+                  </div>
+                </div>
+                <label class="field span-4">Description<textarea name="description"></textarea></label>
+                <label class="field span-4">Extra attributes (one per line: key: value)<textarea name="attributes" placeholder="material: Oak wood"></textarea></label>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn" id="save-product-btn">Save product</button>
+                <button type="button" class="btn-ghost" id="preview-product-btn">Preview</button>
+                <button type="button" class="btn-ghost" id="reset-product-btn">Clear form</button>
+              </div>
+            </form>
+            <div id="product-preview" style="margin-top:16px"></div>
+          </div>
+
+          <div class="panel hidden" id="import-panel">
+            <div class="panel-head">
+              <div><h2>Excel Bulk Import</h2><p id="import-panel-subtitle">Download the template, fill in your products, then upload it to preview every row before anything is saved.</p></div>
+              <button type="button" class="btn-ghost" id="import-close-btn">Close import</button>
+            </div>
+            <div id="import-progress-wrap" class="hidden" aria-live="polite">
+              <div class="import-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="import-progress-bar-wrap">
+                <div class="import-progress-fill" id="import-progress-fill"></div>
+              </div>
+              <div class="muted" id="import-progress-text">Preparing import...</div>
+            </div>
+            <div id="import-summary"></div>
+            <div id="import-preview"></div>
+            <div class="form-actions" id="import-actions" hidden>
+              <button type="button" class="btn" id="import-confirm-btn">Import valid products</button>
+              <button type="button" class="btn-ghost" id="import-retry-btn" hidden>Retry failed rows</button>
+              <button type="button" class="btn-ghost" id="import-download-errors-btn" hidden>Download Import Error Report</button>
+              <button type="button" class="btn-ghost" id="import-cancel-btn">Cancel</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div><h2>Product Catalogue</h2><p>Search, filter, and manage existing products.</p></div></div>
+            <div class="filters">
+              <label class="field">Search<input id="product-search" placeholder="Search by name, SKU, category..."></label>
+              <label class="field">Category<select id="filter-category"><option value="">All categories</option></select></label>
+              <label class="field">Availability<select id="filter-availability"><option value="">All stock</option><option value="in">In stock</option><option value="low">Low stock</option><option value="out">Out of stock</option></select></label>
+              <label class="field">Status<select id="filter-status"><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select></label>
+              <label class="field">Sort<select id="sort-products"><option value="newest">Newest</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="stock-asc">Stock: low to high</option><option value="stock-desc">Stock: high to low</option><option value="name">Name</option></select></label>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Price (EGP)</th><th>Stock</th><th>Status</th><th>Date added</th><th>Actions</th></tr></thead><tbody id="products-body"></tbody></table></div>
+            <div class="pagination" id="products-pagination"></div>
+          </div>
+        </section>
+
+        <!-- CATEGORIES -->
+        <section class="section" data-page="categories">
+          <div class="panel">
+            <div class="panel-head"><div><h2>Categories</h2><p>Add, edit, activate, or remove storefront categories.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-ghost" id="add-subcategory-btn">Add Subcategory</button><button class="btn" id="add-category-btn">Add Category</button></div></div>
+            <form id="category-form" class="hidden" style="margin-bottom:18px">
+              <input type="hidden" id="category-form-type" value="category">
+              <input type="hidden" id="category-form-id" value="">
+              <div class="form-grid">
+                <label class="field" id="category-parent-field" hidden>Parent category<select id="category-parent"><option value="">Select a category</option></select></label>
+                <label class="field">Name<input id="category-name" required></label>
+                <label class="field">Slug<input id="category-slug" placeholder="auto-generated from name"></label>
+                <label class="field">Sort order<input id="category-sort" type="number" step="1" value="0"></label>
+                <label class="field">Status<select id="category-active"><option value="true">Active</option><option value="false">Inactive</option></select></label>
+                <label class="field span-2">Image URL<input id="category-image-url" placeholder="https://... or images/categories/bedroom.jpg"></label>
+                <label class="field span-2">Upload image (JPG, PNG, WebP)<input id="category-image-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+                <label class="field span-4">Description<textarea id="category-description"></textarea></label>
+              </div>
+              <div class="form-actions"><button type="submit" class="btn" id="save-category-btn">Save category</button><button type="button" class="btn-ghost" id="cancel-category-btn">Cancel</button></div>
+            </form>
+            <div class="table-wrap"><table><thead><tr><th>Category</th><th>Slug</th><th>Subcategories</th><th>Products</th><th>Status</th><th>Sort</th><th>Actions</th></tr></thead><tbody id="categories-body"></tbody></table></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><h2>Subcategories</h2><p>Subcategories belong to a parent category.</p></div><button class="btn-ghost" data-goto="categories" id="add-subcategory-inline">Add subcategory</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Subcategory</th><th>Parent category</th><th>Slug</th><th>Products</th><th>Status</th><th>Sort</th><th>Actions</th></tr></thead><tbody id="subcategories-body"></tbody></table></div>
+          </div>
+        </section>
+
+        <!-- ORDERS -->
+        <section class="section" data-page="orders">
+          <div class="panel"><div class="panel-head"><div><h2>Orders Management</h2><p>View and update customer orders.</p></div><button class="btn-ghost" id="refresh-orders-btn">Refresh orders</button></div>
+            <div class="filters" style="grid-template-columns:repeat(4,1fr)">
+              <label class="field">Search<input id="order-search" placeholder="Order number, customer, email, phone..."></label>
+              <label class="field">Order status<select id="order-status-filter"><option value="">All statuses</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="processing">Processing</option><option value="shipped">Shipped</option><option value="delivered">Delivered</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option><option value="refunded">Refunded</option></select></label>
+              <label class="field">Payment status<select id="payment-status-filter"><option value="">All payments</option><option value="unpaid">Unpaid</option><option value="pending">Pending</option><option value="paid">Paid</option><option value="failed">Failed</option><option value="refunded">Refunded</option></select></label>
+              <label class="field">Sort<select id="order-sort"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="total-desc">Total: high to low</option><option value="total-asc">Total: low to high</option></select></label>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Items</th><th>Shipping address</th><th>Total</th><th>Payment</th><th>Shipping</th><th>Status</th><th>Details</th></tr></thead><tbody id="orders-body"></tbody></table></div>
+          </div>
+        </section>
+
+        <!-- CUSTOMERS -->
+        <section class="section" data-page="customers">
+          <div class="panel"><div class="panel-head"><div><h2>Customers</h2><p>Customer summary derived from orders.</p></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Email</th><th>Phone</th><th>Orders</th><th>Total spent</th><th>Last order</th></tr></thead><tbody id="customers-body"></tbody></table></div>
+          </div>
+        </section>
+
+        <!-- INVENTORY -->
+        <section class="section" data-page="inventory">
+          <div class="panel"><div class="panel-head"><div><h2>Inventory Management</h2><p>Monitor and update stock quantities.</p></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Product</th><th>Current stock</th><th>Status</th><th>Last updated</th><th>Update stock</th></tr></thead><tbody id="inventory-body"></tbody></table></div>
+          </div>
+        </section>
+
+        <!-- ANALYTICS -->
+        <section class="section" data-page="analytics">
+          <div class="grid-2">
+            <div class="panel"><div class="panel-head"><div><h2>Sales Analytics</h2><p>Paid order revenue over available dates.</p></div></div><div id="analytics-sales" class="chart-wrap"></div></div>
+            <div class="panel"><div class="panel-head"><div><h2>Order Analytics</h2><p>Order counts over available dates.</p></div></div><div id="analytics-orders" class="chart-wrap"></div></div>
+          </div>
+          <div class="panel"><div class="panel-head"><div><h2>Best-Selling Products</h2><p>Top products by quantity sold.</p></div></div><div class="table-wrap"><table><thead><tr><th>Product</th><th>Units sold</th><th>Revenue</th></tr></thead><tbody id="analytics-best-body"></tbody></table></div></div>
+        </section>
+
+        <!-- PAYMENTS -->
+        <section class="section" data-page="payments">
+          <div class="panel"><div class="panel-head"><div><h2>Payments</h2><p>Payment status overview from orders.</p></div></div>
+            <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:0">
+              <div class="stat-card"><div class="stat-label">Paid</div><div class="stat-value" id="pay-paid">0</div></div>
+              <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-value" id="pay-pending">0</div></div>
+              <div class="stat-card"><div class="stat-label">Unpaid</div><div class="stat-value" id="pay-unpaid">0</div></div>
+              <div class="stat-card"><div class="stat-label">Failed / Refunded</div><div class="stat-value" id="pay-other">0</div></div>
+            </div>
+          </div>
+          <div class="panel"><div class="panel-head"><div><h2>Recent Payment Activity</h2><p>Latest order payment records.</p></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Provider</th><th>Status</th><th>Total</th></tr></thead><tbody id="payments-body"></tbody></table></div>
+          </div>
+        </section>
+
+        <!-- SHIPPING -->
+        <section class="section" data-page="shipping">
+          <div class="panel"><div class="panel-head"><div><h2>Shipping Settings</h2><p>Manage Egyptian governorate shipping fees and delivery options. Saved through a secure admin endpoint; checkout and order totals use this configuration.</p></div></div>
+            <form id="shipping-form">
+              <div class="form-grid">
+                <label class="field"><span>Shipping active</span><select id="shipping-active"><option value="true">Active</option><option value="false">Inactive</option></select></label>
+                <label class="field">Free shipping threshold (EGP)<input id="shipping-threshold" type="number" min="0" step="0.01" placeholder="0 = no automatic free shipping"></label>
+                <label class="field">Fallback fee (EGP)<input id="shipping-default-fee" type="number" min="0" step="0.01" placeholder="Used only when a governorate fee is missing"></label>
+                <div class="field"><span>Currency</span><input value="EGP" disabled></div>
+                <label class="field span-2">Governorates (one per line: id|name|fee_EGP|eta|active)<textarea id="shipping-zones" placeholder="cairo|Cairo|120|Estimated 28 calendar days|true"></textarea><small class="muted">Set active=false to mark a governorate unavailable. Missing/invalid governorate pricing is rejected at checkout; it is never treated as free shipping.</small></label>
+                <label class="field span-2">Delivery options (one per line: id|name|fee_adjustment_EGP|active)<textarea id="shipping-options" placeholder="standard|Standard delivery|0|true"></textarea></label>
+              </div>
+              <div class="form-actions"><button type="submit" class="btn">Save shipping settings</button></div>
+            </form>
+          </div>
+        </section>
+
+        <!-- HERO BANNER ADS -->
+        <section class="section" data-page="hero">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Hero Banner Management</h2>
+                <p>Upload and manage independent promotional advertisements for the homepage hero carousel. Only active banners appear on the homepage, ordered by Display Position.</p>
+              </div>
+              <button type="button" class="btn" id="add-hero-banner-btn">+ Add New Banner</button>
+            </div>
+            <div id="hero-migration-notice" class="hero-migration-notice hidden" role="alert"></div>
+            <form id="hero-banner-form" class="hidden" novalidate>
+              <input type="hidden" id="hero-banner-id">
+              <div class="hero-form-head">
+                <div>
+                  <h3 id="hero-form-title">Add New Banner</h3>
+                  <p class="muted">Upload a banner image, review the detected dimensions and live preview, and assign its homepage position.</p>
+                </div>
+                <button type="button" class="btn-ghost" id="cancel-hero-banner-btn">Close</button>
+              </div>
+
+              <div class="hero-specs-box" id="hero-banner-specs" aria-label="Recommended hero banner image specifications">
+                <div class="hero-specs-head">
+                  <strong>Recommended Image Specifications</strong>
+                  <span class="muted">Based on the actual homepage <code>.hero-panel</code> container and responsive layout</span>
+                </div>
+                <div class="hero-specs-grid">
+                  <div class="hero-spec-card">
+                    <h4>Desktop Banner (Required)</h4>
+                    <ul>
+                      <li><span>Recommended Width</span><strong>2368 px</strong> <small class="muted">(min 1184 px)</small></li>
+                      <li><span>Recommended Height</span><strong>1080 px</strong> <small class="muted">(min 540 px)</small></li>
+                      <li><span>Required Aspect Ratio</span><strong>2.19 : 1</strong> <small class="muted">(~22:10 widescreen)</small></li>
+                      <li><span>Recommended Resolution</span><strong>72–150 PPI</strong> <small class="muted">(2× Retina)</small></li>
+                      <li><span>Max File Size</span><strong>10 MB</strong> <small class="muted">(≤ 2 MB recommended)</small></li>
+                      <li><span>Supported Formats</span><strong>JPG, JPEG, PNG, WebP</strong></li>
+                    </ul>
+                  </div>
+                  <div class="hero-spec-card">
+                    <h4>Mobile Banner (Optional, ≤ 720 px)</h4>
+                    <ul>
+                      <li><span>Recommended Width</span><strong>780 px</strong> <small class="muted">(min 390 px)</small></li>
+                      <li><span>Recommended Height</span><strong>960 px</strong> <small class="muted">(min 480 px)</small></li>
+                      <li><span>Required Aspect Ratio</span><strong>3 : 4</strong> <small class="muted">(0.81:1 portrait)</small></li>
+                      <li><span>Recommended Resolution</span><strong>72–150 PPI</strong> <small class="muted">(2× Retina)</small></li>
+                      <li><span>Max File Size</span><strong>10 MB</strong> <small class="muted">(≤ 1.5 MB recommended)</small></li>
+                      <li><span>Supported Formats</span><strong>JPG, JPEG, PNG, WebP</strong></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <label class="field span-2">Banner Name / Headline *<input id="hero-banner-title" required placeholder="e.g. Summer Living Room Collection"></label>
+                <label class="field">Display Order / Banner Position *<input id="hero-banner-sort" type="number" min="1" step="1" value="1" required><small class="muted" id="hero-position-hint">Position 1 appears first on the homepage.</small></label>
+                <label class="field cv-check"><span>Status</span><span class="hero-active-toggle"><input id="hero-banner-active" type="checkbox" checked> Active on Homepage</span></label>
+                <label class="field">Eyebrow (optional)<input id="hero-banner-eyebrow" placeholder="The art of feeling at home"></label>
+                <label class="field">Button label (optional)<input id="hero-banner-button-label" placeholder="Explore collection"></label>
+                <label class="field span-2">Destination URL (optional)<input id="hero-banner-destination" placeholder="/shop.html?category=seating"></label>
+                <label class="field span-2">Description (optional)<textarea id="hero-banner-description" placeholder="Short supporting line for the hero slide."></textarea></label>
+                <label class="field span-2">Alt text (optional)<input id="hero-banner-alt" placeholder="Describe the banner image for accessibility"></label>
+                <label class="field">Starts at (optional)<input id="hero-banner-starts" type="datetime-local"></label>
+                <label class="field">Ends at (optional)<input id="hero-banner-ends" type="datetime-local"></label>
+
+                <div class="field span-2 hero-upload-group">
+                  <label class="field">Desktop Image Path *<input id="hero-banner-desktop" type="text" required value="images/hero/home-banner.jpg" placeholder="images/hero/home-banner.jpg"><small class="muted">Use a path inside the website project, such as images/hero/home-banner.jpg.</small></label>
+                  <label class="field">…or Upload Desktop Image (JPG, JPEG, PNG, WebP)<input id="hero-banner-desktop-file" type="file" accept=".jpg,.jpeg,.png,.webp,image/png,image/jpeg,image/webp"></label>
+                  <div class="hero-image-meta" id="hero-desktop-meta" hidden></div>
+                </div>
+
+                <div class="field span-2 hero-upload-group">
+                  <label class="field">Mobile Image Path (optional)<input id="hero-banner-mobile" type="text" placeholder="images/hero/mobile-banner.jpg"><small class="muted">Leave empty to use the desktop image on mobile.</small></label>
+                  <label class="field">…or Upload Mobile Image (optional)<input id="hero-banner-mobile-file" type="file" accept=".jpg,.jpeg,.png,.webp,image/png,image/jpeg,image/webp"></label>
+                  <div class="hero-image-meta" id="hero-mobile-meta" hidden></div>
+                </div>
+              </div>
+
+              <div class="hero-live-preview-wrap" id="hero-live-preview-wrap">
+                <div class="hero-live-preview-head">
+                  <strong>Live Preview</strong>
+                  <span class="muted">Preview of how your banner renders before saving</span>
+                </div>
+                <div class="hero-banner-preview">
+                  <div class="hero-preview-stage hero-preview-stage--desktop">
+                    <span class="hero-preview-tag">Desktop Preview (1184 × 540 ratio)</span>
+                    <div class="hero-preview-frame" id="hero-preview-frame-desktop">
+                      <img id="hero-banner-preview-desktop" alt="Desktop banner preview" hidden>
+                      <div class="hero-preview-overlay" id="hero-preview-overlay-desktop"></div>
+                    </div>
+                  </div>
+                  <div class="hero-preview-stage hero-preview-stage--mobile">
+                    <span class="hero-preview-tag">Mobile Preview</span>
+                    <div class="hero-preview-frame hero-preview-frame--mobile" id="hero-preview-frame-mobile">
+                      <img id="hero-banner-preview-mobile" alt="Mobile banner preview" hidden>
+                      <div class="hero-preview-overlay" id="hero-preview-overlay-mobile"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn" id="save-hero-banner-btn">Save banner</button>
+                <button type="button" class="btn-ghost" id="reset-hero-banner-btn">Clear form</button>
+              </div>
+            </form>
+            <div id="hero-banner-summary" class="hero-banner-summary"></div>
+            <div id="hero-banner-list" class="hero-banner-list"></div>
+          </div>
+        </section>
+
+        <!-- MUSIC MANAGEMENT -->
+        <section class="section" data-page="music">
+          <div class="panel">
+            <div class="panel-head">
+              <div><h2>Music Management</h2><p>Add a direct MP3, WAV, or OGG URL to the HFD music queue.</p></div>
+              <span id="music-admin-status" class="music-admin-status" role="status" aria-live="polite">Loading music URLs...</span>
+            </div>
+            <form id="music-add-form" class="music-add-form" autocomplete="off">
+              <label class="field" for="music-url">Music URL
+                <input id="music-url" name="audio_url" type="url" maxlength="2000" placeholder="https://example.com/ambient.mp3" required>
+              </label>
+              <button id="music-add-button" class="btn" type="submit">Add Music</button>
+            </form>
+            <div class="music-upload">
+              <input id="music-files" type="file" accept=".mp3,.wav,.ogg,.oga,audio/mpeg,audio/wav,audio/ogg" multiple hidden>
+              <button id="music-attach-button" class="btn-ghost" type="button">Attach Music File</button>
+              <ul id="music-selected-files" class="music-selected-files" aria-live="polite" hidden></ul>
+              <div id="music-upload-controls" class="music-upload-controls" hidden>
+                <progress id="music-upload-progress" max="100" value="0" aria-label="Music upload progress"></progress>
+                <span id="music-upload-progress-label">Ready to upload</span>
+                <button id="music-upload-button" class="btn" type="button">Upload</button>
+              </div>
+            </div>
+            <ul id="music-url-list" class="music-url-list" aria-live="polite"></ul>
+          </div>
+        </section>
+
+        <!-- ANNOUNCEMENT BAR -->
+        <section class="section" data-page="announcements">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Announcement Bar</h2>
+                <p>Manage each storefront announcement separately. Drag sentences to reorder them, then save to publish.</p>
+              </div>
+              <button type="button" class="btn" id="announcement-save-btn">Save Changes</button>
+            </div>
+            <div id="announcement-status" class="hero-migration-notice hidden" role="status" aria-live="polite"></div>
+            <div class="announcement-settings-grid">
+              <label class="field" for="announcement-duration">Loop duration (seconds)
+                <input id="announcement-duration" type="number" min="20" max="120" step="1" value="54">
+                <small class="muted">Higher values scroll more slowly; choose 20–120 seconds per loop.</small>
+              </label>
+              <label class="field" for="announcement-direction">Scroll direction
+                <select id="announcement-direction"><option value="left">Right to left</option><option value="right">Left to right</option></select>
+              </label>
+              <label class="announcement-check"><input id="announcement-animation" type="checkbox" checked> Animate reel</label>
+              <label class="announcement-check"><input id="announcement-pause-hover" type="checkbox" checked> Pause on hover</label>
+            </div>
+            <div class="announcement-list-head">
+              <div><h3>Sentences</h3><p class="muted">Disabled sentences stay saved but are hidden on the storefront.</p></div>
+              <button type="button" class="btn-ghost" id="add-announcement-btn">+ Add Announcement</button>
+            </div>
+            <div id="announcement-list" class="announcement-list" aria-live="polite"></div>
+            <div class="announcement-preview-panel">
+              <div><h3>Live Preview</h3><p class="muted">Preview updates as you edit; it does not publish until saved.</p></div>
+              <div class="announcement-preview-frame">
+                <div class="announcement" data-announcement-reel aria-label="Announcement reel preview"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="section" data-page="settings">
+          <div class="panel">
+            <div class="panel-head"><div><h2>Store Logo</h2><p>Upload a PNG logo to update it across the storefront.</p></div></div>
+            <form id="site-logo-form">
+              <div class="form-grid">
+                <div class="field span-2">
+                  <span class="field-label">Current logo</span>
+                  <div class="site-logo-preview"><img id="site-logo-preview" src="images/logo.png" alt="Current HFD site logo"></div>
+                  <label class="field">Choose a PNG logo
+                    <input id="site-logo-file" type="file" accept="image/png,.png">
+                    <small class="muted">Select a PNG from <code>M:\HDF\Logo</code>. Maximum file size: 5 MB.</small>
+                  </label>
+                </div>
+              </div>
+              <div class="form-actions"><button type="submit" class="btn" id="save-site-logo-btn">Update site logo</button></div>
+              <div id="site-logo-status" class="muted" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div><h2>AI Image Generation</h2><p>Choose the provider used by the AI Creative Studio and room designer. Free defaults require no payment. Paid providers use your account credits; keys are stored server-side only and are never sent back to the browser.</p></div><span class="pill" id="ai-configured-pill">Checking...</span></div>
+            <form id="ai-settings-form" autocomplete="off">
+              <div class="form-grid">
+                <label class="field">Provider
+                  <select id="ai-provider">
+                    <option value="auto">Free auto (recommended)</option>
+                    <option value="pollinations">Pollinations Classic (free, no key)</option>
+                    <option value="stablehorde">Stable Horde (free, image editing)</option>
+                    <option value="gemini">Google Gemini (paid quota)</option>
+                    <option value="meltflex">MeltFlex AI (paid, about 10 credits/image)</option>
+                    <option value="fal">fal.ai (paid, Nano Banana 2 image editing)</option>
+                    <option value="cloudflare">Cloudflare Workers AI (optional testing)</option>
+                  </select>
+                </label>
+                <label class="field">Model
+                  <input id="ai-model" type="text" maxlength="120" placeholder="sana" spellcheck="false">
+                  <small class="muted" id="ai-model-hint">Pollinations Classic only serves the free <code>sana</code> model.</small>
+                </label>
+                <label class="field span-2">API key (optional)
+                  <input id="ai-api-key" type="password" maxlength="500" placeholder="Leave blank to keep the saved key" autocomplete="new-password" spellcheck="false">
+                  <small class="muted">Stable Horde works anonymously; a free account key raises queue priority. Gemini needs billed quota. MeltFlex requires an active paid subscription. fal requires FAL_KEY in server/.env; Cloudflare requires CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in server/.env. Never paste provider credentials here.</small>
+                </label>
+                <label class="field span-2" style="flex-direction:row;align-items:center;gap:10px">
+                  <input id="ai-clear-key" type="checkbox" style="width:auto">
+                  <span>Remove the saved key for the selected provider and fall back to the environment/anonymous queue</span>
+                </label>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn">Save AI settings</button>
+                <button type="button" class="btn-ghost" id="ai-test-btn">Test connection</button>
+              </div>
+              <div id="ai-test-result" class="muted" role="status" aria-live="polite" style="margin-top:12px"></div>
+            </form>
+            <div class="list" id="ai-status-list"></div>
+          </div>
+
+          <div class="panel" id="ai-provider-dashboard" style="margin-top:18px">
+            <div class="panel-head">
+              <div>
+                <h2>AI Provider Status <span class="pill">Experimental</span></h2>
+                <p>Read-only health, routing and recent activity. Free providers are shown first; paid providers are never used automatically. No prompts, images or API keys are recorded.</p>
+              </div>
+              <button type="button" class="btn-ghost" id="ai-status-refresh">Refresh status</button>
+            </div>
+            <div class="list" id="ai-dashboard-routing"></div>
+            <div class="list" id="ai-dashboard-providers"></div>
+            <div class="panel-head" style="margin-top:18px"><div><h3>Recent AI activity</h3><p>Last 20 requests recorded by this server, newest first. Only metadata is stored.</p></div></div>
+            <div class="list" id="ai-dashboard-recent"></div>
+          </div>
+
+          <div class="panel" style="margin-top:18px"><div class="panel-head"><div><h2>Settings</h2><p>Dashboard and store configuration overview.</p></div></div>
+            <div class="list">
+              <div class="list-item"><div><strong>Administrator account</strong><div class="meta" id="settings-admin">-</div></div><span class="pill">Secure</span></div>
+              <div class="list-item"><div><strong>Supabase connection</strong><div class="meta" id="settings-supabase">Checking...</div></div><span class="pill" id="settings-supabase-pill">Status</span></div>
+              <div class="list-item"><div><strong>Product catalogue</strong><div class="meta">Products are loaded directly from Supabase. Add, edit, activate, or remove products using the Product Management section.</div></div><span class="pill">Live database</span></div>
+              <div class="list-item"><div><strong>Storefront</strong><div class="meta">Open the public HFD website in a new tab.</div></div><a class="btn-ghost" href="index.html" target="_blank" rel="noopener">Open store</a></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal" id="confirm-modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <h3 id="confirm-title">Confirm action</h3>
+      <p id="confirm-message">Are you sure?</p>
+      <div class="modal-actions">
+        <button class="btn-ghost" id="confirm-cancel">Cancel</button>
+        <button class="btn-danger" id="confirm-ok">Confirm</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal" id="order-modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Order details" style="max-width:820px;max-height:88vh;overflow:auto">
+      <div id="order-detail-body"></div>
+      <div class="modal-actions" style="margin-top:18px">
+        <button class="btn-ghost" id="order-modal-close">Close</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal" id="hero-preview-modal" aria-hidden="true">
+    <div class="modal-card hero-preview-modal-card" role="dialog" aria-modal="true" aria-labelledby="hero-preview-modal-title">
+      <div class="hero-preview-modal-head">
+        <div>
+          <h3 id="hero-preview-modal-title">Hero Banner Preview</h3>
+          <p class="muted" id="hero-preview-modal-meta"></p>
+        </div>
+        <button type="button" class="btn-ghost" id="hero-preview-modal-close">Close</button>
+      </div>
+      <div id="hero-preview-modal-body"></div>
+    </div>
+  </div>
+  <div class="toast-wrap" id="toast-wrap" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase/config.js"></script>
+  <script src="assets/js/hfd-categories.js"></script><script src="assets/js/hfd-social.js"></script><script src="assets/js/hfd-supabase.js"></script>
+  <script src="assets/js/products.js"></script>
+  <script src="assets/js/hfd-motion.js"></script>
+  <script src="assets/js/admin-music.js"></script>
+  <script src="assets/js/announcement-reel.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>
+
+
+
+
+
+
