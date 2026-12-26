@@ -12,7 +12,7 @@ const path = require("node:path");
 const { spawn } = require("node:child_process");
 const runtime = require("./services/runtime");
 
-runtime.loadEnv(path.join(__dirname, ".env"));
+runtime.loadEnv(path.join(__dirname, ".env"), path.join(__dirname, "..", ".env"));
 
 // Open the local site in the default browser after a successful start. Set
 // HFD_NO_BROWSER=1 (or CI=true) to keep the launcher headless.

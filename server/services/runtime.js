@@ -15,12 +15,15 @@ const execFileAsync = promisify(execFile);
 
 // Minimal .env reader shared by start/stop/doctor/app. Existing environment
 // variables always win, which lets `PORT=3100 npm start` override server/.env.
-function loadEnv(envPath) {
-  if (!envPath || !fs.existsSync(envPath)) return;
-  for (const line of fs.readFileSync(envPath, "utf8").split(/\r?\n/)) {
-    const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/);
-    if (match && !Object.hasOwn(process.env, match[1])) {
-      process.env[match[1]] = match[2].replace(/^(["'])(.*)\1$/, "$2");
+function loadEnv(envPath, fallbackEnvPath) {
+  const paths = [envPath, fallbackEnvPath].filter(Boolean);
+  for (const currentPath of paths) {
+    if (!fs.existsSync(currentPath)) continue;
+    for (const line of fs.readFileSync(currentPath, "utf8").split(/\r?\n/)) {
+      const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/);
+      if (match && !Object.hasOwn(process.env, match[1])) {
+        process.env[match[1]] = match[2].replace(/^(["'])(.*)\1$/, "$2");
+      }
     }
   }
 }

@@ -28,7 +28,7 @@ const { createHfdDesignerHandlers } = require("./services/hfd-designer");
 
 const siteRoot = path.resolve(__dirname, "..");
 const MIME = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".json":"application/json; charset=utf-8", ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg", ".webp":"image/webp", ".svg":"image/svg+xml", ".ico":"image/x-icon", ".woff":"font/woff", ".woff2":"font/woff2", ".ttf":"font/ttf", ".txt":"text/plain; charset=utf-8", ".pdf":"application/pdf" };
-loadEnv(path.join(__dirname, ".env"));
+loadEnv(path.join(__dirname, ".env"), path.join(__dirname, "..", ".env"));
 
 const PROCESS_STARTED_AT = Date.now();
 function redact(text) {
@@ -780,6 +780,10 @@ async function handleStudioGenerate(req, res, workerContext = null) {
 }
 
 function studioJobSummary(job) {
+  const provider = String(job.provider || "").trim();
+  const settings = AISettings.getAiSettings();
+  const key = provider ? settings.keys[provider] || "" : "";
+  const keySource = provider ? settings.sources[provider + "Key"] || "none" : "none";
   return {
     id: job.id,
     requestId: job.request_id || "",
@@ -789,6 +793,8 @@ function studioJobSummary(job) {
     stageMessage: job.stage_message || "",
     provider: job.provider || "",
     model: job.model || "",
+    apiKeyHint: keySource === "anonymous" ? "anonymous" : (key ? AISettings.keyHint(key) : "none"),
+    apiKeySource: keySource,
     error: job.error_message || "",
     cancelRequested: Boolean(job.cancel_requested_at),
     createdAt: job.created_at,

@@ -44,21 +44,19 @@ The designer submits an authenticated generation job only after a trusted click 
 
 | Provider | Cost | Key | Text-to-image | Image-to-image | Input reference images |
 | --- | --- | --- | --- | --- | --- |
-| `auto` (default) | Free | None | Pollinations | Stable Horde | Stable Horde accepts one image |
-| `pollinations` | Free | None | Yes | No | None |
+| `auto` (default) | Free | None | Stable Horde | Cloudflare when configured, otherwise Stable Horde | Cloudflare accepts up to four images; Stable Horde accepts one |
 | `stablehorde` | Free | Optional | Yes | Yes | One image; cannot receive the floor plan and selected product photos together |
 | `gemini` | Paid | Required | Yes | Yes | Up to six images are sent inline |
 | `meltflex` | Paid | Required | No | Yes | One image; room photo only |
 | `fal` | Paid; fal account pricing applies | Required (`FAL_KEY`) | No | Yes | Room and selected HFD product references are sent inline |
 | `cloudflare` | Optional testing; Cloudflare account quota/billing applies | Required (`CLOUDFLARE_API_TOKEN`) | No in HFD | Yes | One source/room image plus up to three selected product images |
 
-The free providers were chosen because they do **not** require a payment method, purchased credits or an automatically billed account:
+The free providers are chosen because they do **not** require purchased credits or an automatically billed account:
 
-- **Pollinations Classic** (`https://image.pollinations.ai`) works without signup or an API key. It is deliberately rate-limited to one image every 45 seconds per IP, serves only the `sana` model, caps output around 768px and is text-to-image only. The 45-second limit is reported as a retryable `rate` error with a countdown.
 - **Stable Horde** (`https://stablehorde.net/api/v2`) is a community-run free inference queue. The anonymous key `0000000000` requires no account or payment and supports both text-to-image and image-to-image. Background jobs can remain queued beyond an HTTP request timeout; the worker continues checking the same provider job, with backoff during status errors, until it completes, is cancelled, or the provider reports a terminal failure. Registering a free account key raises priority.
 - **Gemini** remains available for operators who already pay for a billed Google project. It is never selected automatically, and an exhausted free quota is never hidden by silently switching to a paid call.
 - **fal.ai Nano Banana 2 Edit** (`fal-ai/nano-banana-2/edit`) is an opt-in paid image-edit provider. It receives the room and selected HFD product references as private inline data URIs, submits one durable queue request, and the server copies the resulting image into HFD's private storage. fal's temporary result is configured with a one-hour expiry and private ACL; HFD downloads it using the server-side `FAL_KEY`. The integration requests a pricing estimate, but it is not a guaranteed or final bill; fal account pricing and actual usage remain authoritative. fal is not selected by `auto`; choose it explicitly in the admin provider setting. Video generation is not included.
-- **Cloudflare Workers AI FLUX.2 Klein 4B** (`@cf/black-forest-labs/flux-2-klein-4b`) is an optional testing provider. Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` only in `server/.env`; the token needs Workers AI Read and Edit permissions and is never saved or returned by the admin settings API. HFD keeps the room/source first, then each selected product image, and rejects requests exceeding four references or containing an invalid/missing selected image. Inputs are decoded and resized to fit within 512×512 before being sent as separate `input_image_0` through `input_image_3` multipart fields. HFD allows at most five requests per UTC day by default (`CLOUDFLARE_AI_DAILY_REQUEST_LIMIT`, configurable from 0 to 5) and persists its internal counter in `server/.data/cloudflare-ai-usage.json` across server restarts. The counter reserves a slot immediately before the actual image-inference POST; health, authentication and model-catalog checks and local validation do not consume it. A submitted POST counts even if Cloudflare rejects it with an HTTP error such as 401. A synchronous failure before submission releases the reservation; ambiguous network outcomes retain it to avoid duplicate spending. UTC rollover is applied on the next reservation, not by resetting the ledger at midnight. Cloudflare's 10,000-Neuron daily free allocation is shared across the account, so usage from other services also consumes it; Cloudflare remains the authority on quota and billing. The provider is never selected by `auto`, does not retry quota failures, and does not fall back to another provider.
+- **Cloudflare Workers AI FLUX.2 Klein 4B** (`@cf/black-forest-labs/flux-2-klein-4b`) is the recommended free testing provider for uploaded 2D-to-3D room conversion. Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` only in `server/.env`; the token needs Workers AI Read and Edit permissions and is never saved or returned by the admin settings API. When configured, `auto` uses Cloudflare for image-to-image requests and Stable Horde only as a fallback if Cloudflare is not configured. HFD keeps the room/source first, then each selected product image, and rejects requests exceeding four references or containing an invalid/missing selected image. Inputs are decoded and resized to fit within 512×512 before being sent as separate `input_image_0` through `input_image_3` multipart fields. HFD allows at most five requests per UTC day by default (`CLOUDFLARE_AI_DAILY_REQUEST_LIMIT`, configurable from 0 to 5) and persists its internal counter in `server/.data/cloudflare-ai-usage.json` across server restarts. The counter reserves a slot immediately before the actual image-inference POST; health, authentication and model-catalog checks and local validation do not consume it. A submitted POST counts even if Cloudflare rejects it with an HTTP error such as 401. A synchronous failure before submission releases the reservation; ambiguous network outcomes retain it to avoid duplicate spending. UTC rollover is applied on the next reservation, not by resetting the ledger at midnight. Cloudflare's 10,000-Neuron daily free allocation is shared across the account, so usage from other services also consumes it; Cloudflare remains the authority on quota and billing. Cloudflare does not retry quota failures and does not fall back to another provider.
 
 If a free provider is rate-limited, overloaded, or its queue is too long, the API returns a specific retryable error. The studio does not fake a result or substitute a stock image.
 
@@ -81,8 +79,6 @@ The AI page also embeds the MeltFlex Furniture Visualizer at `https://widget.mel
 Environment fallbacks in `server/.env` (the admin dashboard overrides them):
 
 - `AI_IMAGE_PROVIDER` (default `auto`)
-- `POLLINATIONS_IMAGE_MODEL` (default `sana`)
-- `POLLINATIONS_TIMEOUT_MS` (default `120000`)
 - `STABLEHORDE_API_KEY` (optional; blank uses the anonymous queue)
 - `STABLEHORDE_MODELS` (default `AbsoluteReality`, comma-separated preferences)
 - `STABLEHORDE_MAX_WAIT_MS` (default `300000`, clamped to 1–600 seconds for synchronous provider calls; durable jobs do not use this request-bound wait limit)
@@ -91,6 +87,9 @@ Environment fallbacks in `server/.env` (the admin dashboard overrides them):
 - `MELTFLEX_API_KEY` (optional; paid MeltFlex API key, kept server-side)
 - `FAL_KEY` (optional; paid fal.ai key, environment-only and never returned to the browser)
 - `FAL_IMAGE_MODEL` (default `fal-ai/nano-banana-2/edit`)
+- `CLOUDFLARE_ACCOUNT_ID` (required for Cloudflare image editing; 32-character account ID)
+- `CLOUDFLARE_API_TOKEN` (required for Cloudflare image editing; Workers AI Read and Edit permissions)
+- `CLOUDFLARE_AI_DAILY_REQUEST_LIMIT` (default `5`, allowed range `0` to `5`)
 - `AI_REQUEST_TIMEOUT_MS` (default `180000`)
 - `AI_REQUESTS_PER_15_MIN` (default `8`)
 - `PORT` (default `3000`)

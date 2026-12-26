@@ -6,18 +6,21 @@ const runtime = require("./services/runtime");
 
 const siteRoot = path.resolve(__dirname, "..");
 const envPath = path.join(__dirname, ".env");
-runtime.loadEnv(envPath);
+const fallbackEnvPath = path.join(__dirname, "..", ".env");
+runtime.loadEnv(envPath, fallbackEnvPath);
 
 function line(label, value) {
   console.log(`${label.padEnd(32)} ${value}`);
 }
 
 function envKeys() {
-  if (!fs.existsSync(envPath)) return [];
-  return fs.readFileSync(envPath, "utf8").split(/\r?\n/)
-    .map(row => row.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=/))
-    .filter(Boolean)
-    .map(match => match[1]);
+  return [envPath, fallbackEnvPath].flatMap(currentPath => {
+    if (!fs.existsSync(currentPath)) return [];
+    return fs.readFileSync(currentPath, "utf8").split(/\r?\n/)
+      .map(row => row.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=/))
+      .filter(Boolean)
+      .map(match => match[1]);
+  });
 }
 
 async function main() {
@@ -38,7 +41,9 @@ async function main() {
   line("Platform", `${process.platform} ${process.arch}`);
   line("Configured host", host);
   line("Configured port", port);
-  line("server/.env", fs.existsSync(envPath) ? "found" : "MISSING (copy server/.env.example)");
+  line("server/.env", fs.existsSync(envPath)
+    ? "found"
+    : (fs.existsSync(fallbackEnvPath) ? "MISSING (using root .env)" : "MISSING"));
 
   const keys = envKeys();
   for (const key of ["SUPABASE_URL", "SUPABASE_SECRET_KEY", "OPENAI_API_KEY", "PAYMENT_PROVIDER"]) {

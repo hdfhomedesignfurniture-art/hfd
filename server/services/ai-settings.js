@@ -15,10 +15,9 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const PROVIDER_IDS = ["auto", "pollinations", "stablehorde", "gemini", "meltflex", "fal", "cloudflare"];
+const PROVIDER_IDS = ["auto", "stablehorde", "gemini", "meltflex", "fal", "cloudflare"];
 const KEY_PROVIDERS = new Set(["stablehorde", "gemini", "meltflex"]);
 const DEFAULT_MODELS = {
-  pollinations: "sana",
   stablehorde: "AbsoluteReality",
   gemini: "gemini-nano-banana-2.1",
   meltflex: "",
@@ -63,7 +62,6 @@ function cleanProvider(value) {
 }
 
 function envModel(provider) {
-  if (provider === "pollinations") return cleanString(process.env.POLLINATIONS_IMAGE_MODEL, 120) || DEFAULT_MODELS.pollinations;
   if (provider === "stablehorde") return cleanString(process.env.STABLEHORDE_MODELS, 200) || DEFAULT_MODELS.stablehorde;
   if (provider === "gemini") return cleanString(process.env.GEMINI_IMAGE_MODEL, 120) || DEFAULT_MODELS.gemini;
   if (provider === "meltflex") return "";
@@ -94,7 +92,7 @@ function getAiSettings() {
   const models = {};
   const sources = {};
   const keys = {};
-  for (const id of ["pollinations", "stablehorde", "gemini", "meltflex", "fal", "cloudflare"]) {
+  for (const id of ["stablehorde", "gemini", "meltflex", "fal", "cloudflare"]) {
     const savedModel = cleanString(savedModels[id], 120);
     models[id] = id === "cloudflare" ? DEFAULT_MODELS.cloudflare : (savedModel || envModel(id));
     sources[id] = id === "cloudflare" ? "default" : (savedModel ? "admin" : (envModel(id) === DEFAULT_MODELS[id] ? "default" : "env"));
@@ -132,7 +130,7 @@ function keyHint(value) {
 function getPublicAiSettings() {
   const settings = getAiSettings();
   const keys = {};
-  for (const id of ["pollinations", "stablehorde", "gemini", "meltflex", "fal", "cloudflare"]) {
+  for (const id of ["stablehorde", "gemini", "meltflex", "fal", "cloudflare"]) {
     const value = settings.keys[id] || "";
     const source = settings.sources[id + "Key"] || "none";
     keys[id] = {
@@ -140,7 +138,7 @@ function getPublicAiSettings() {
       hasKey: Boolean(value),
       anonymous: id === "stablehorde" && source === "anonymous",
       source,
-      hint: id === "pollinations" || id === "fal" || id === "cloudflare" || source === "anonymous" ? "" : keyHint(value)
+      hint: id === "fal" || id === "cloudflare" || source === "anonymous" ? "" : keyHint(value)
     };
   }
   return {
@@ -208,7 +206,7 @@ function saveAiSettings(patch = {}) {
     }
     if (!KEY_PROVIDERS.has(provider)) {
       if (provider === "fal") throw Object.assign(new Error("FAL_KEY is server-only. Configure it in server/.env; do not save it through the admin form."), { status: 400 });
-      throw Object.assign(new Error("Pollinations' free Classic API does not use an API key."), { status: 400 });
+      throw Object.assign(new Error("This provider does not accept a saved API key."), { status: 400 });
     }
     if (provider === "gemini" && !/^[A-Za-z0-9._-]{20,}$/.test(apiKey)) {
       throw Object.assign(new Error("That does not look like a valid Gemini API key."), { status: 400 });

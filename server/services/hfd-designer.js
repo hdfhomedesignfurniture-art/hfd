@@ -6,6 +6,7 @@ const DxfParser = DxfParserModule.DxfParser
   || DxfParserModule.default?.DxfParser
   || (typeof DxfParserModule === "function" ? DxfParserModule : DxfParserModule.default);
 const AIProviders = require("./ai-image");
+const AISettings = require("./ai-settings");
 const AIStudio = require("./ai-studio");
 const DesignerCatalog = require("../../assets/js/hfd-designer-catalog");
 const {
@@ -31,6 +32,21 @@ const ROOM_STYLES = new Set([
   "Classic", "Industrial", "Organic Modern", "Other",
   "Modern", "Minimalist", "Bohemian", "Luxury", "Mediterranean", "Traditional", "Art Deco"
 ]);
+
+function providerDiagnostic(providerId) {
+  const provider = String(providerId || "").trim();
+  if (!provider) return { provider: "", model: "", apiKeyHint: "none", apiKeySource: "none" };
+  const settings = AISettings.getAiSettings();
+  const key = settings.keys[provider] || "";
+  const source = settings.sources[provider + "Key"] || "none";
+  const model = AIProviders.resolveProvider({ images: [{}], providerOverride: provider }).describe().model || "";
+  return {
+    provider,
+    model,
+    apiKeyHint: source === "anonymous" ? "anonymous" : (key ? AISettings.keyHint(key) : "none"),
+    apiKeySource: source
+  };
+}
 const ROOM_PALETTES = new Set(["Neutral", "Warm", "Cool", "Earthy", "Dark", "Custom"]);
 const PALETTE_COLOR_VALUES = {
   Neutral: ["#ece8df", "#c9c1b3", "#9d9588"],
@@ -848,7 +864,6 @@ function createHfdDesignerHandlers({ getSupabase, getAuthUser, readBody, parseMu
           prompt,
           images: [reference],
           aspectRatio: "4:3",
-          providerOverride: "stablehorde",
           usage: { surface: "hfd-designer", userId: user.id, sourcePage: "/hfd-designer.html" }
         });
       } catch (error) {
@@ -1285,11 +1300,20 @@ function createHfdDesignerHandlers({ getSupabase, getAuthUser, readBody, parseMu
       if (isMissingDesignerSchema(generationError)) throw serviceError("DESIGNER_SCHEMA_PENDING", "HFD Designer database setup is pending. Apply the Designer schema migration before retrying.", 503);
       throw generationError;
     }
+    const providerDescription = AIProviders.resolveProvider({ images: [{}] }).describe();
+    const diagnostic = providerDiagnostic(providerDescription.provider);
     sendJson(res, 202, {
       success: true,
       job_id: generation.id,
       status: "processing",
-      generation: { id: generation.id, status: "processing" }
+      generation: {
+        id: generation.id,
+        status: "processing",
+        provider: diagnostic.provider,
+        model: diagnostic.model,
+        apiKeyHint: diagnostic.apiKeyHint,
+        apiKeySource: diagnostic.apiKeySource
+      }
     });
     scheduleTask(() => {
       runGeneration({ supabase, user, project, generation, source, file, mime, fields }).catch(error => {
@@ -1309,15 +1333,39 @@ function createHfdDesignerHandlers({ getSupabase, getAuthUser, readBody, parseMu
     }
     if (!generation) throw httpError("Design not found.", 404);
     if (generation.status === "failed" || generation.status === "cancelled") {
+      const providerDescription = AIProviders.resolveProvider({ images: [{}] }).describe();
+      const diagnostic = providerDiagnostic(generation.provider || providerDescription.provider);
       return sendJson(res, 200, {
         success: false,
         job_id: generation.id,
         status: generation.status,
+        generation: {
+          id: generation.id,
+          status: generation.status,
+          provider: diagnostic.provider,
+          model: generation.model || diagnostic.model,
+          apiKeyHint: diagnostic.apiKeyHint,
+          apiKeySource: diagnostic.apiKeySource
+        },
         error: { code: "GENERATION_FAILED", message: generation.error_message || "The design could not be generated. Your uploaded file is still saved." }
       });
     }
     if (generation.status !== "completed") {
-      return sendJson(res, 200, { success: true, job_id: generation.id, status: generation.status });
+      const providerDescription = AIProviders.resolveProvider({ images: [{}] }).describe();
+      const diagnostic = providerDiagnostic(generation.provider || providerDescription.provider);
+      return sendJson(res, 200, {
+        success: true,
+        job_id: generation.id,
+        status: generation.status,
+        generation: {
+          id: generation.id,
+          status: generation.status,
+          provider: diagnostic.provider,
+          model: generation.model || diagnostic.model,
+          apiKeyHint: diagnostic.apiKeyHint,
+          apiKeySource: diagnostic.apiKeySource
+        }
+      });
     }
     if (!generation.preview_asset_id) throw serviceError("PREVIEW_UNAVAILABLE", "The generated preview is not available yet.", 503);
     const { data: preview, error: previewError } = await supabase.from("designer_assets")
@@ -1328,11 +1376,20 @@ function createHfdDesignerHandlers({ getSupabase, getAuthUser, readBody, parseMu
     }
     if (!preview) throw serviceError("PREVIEW_UNAVAILABLE", "The generated preview could not be found.", 503);
     const previewUrl = await signedPreview(supabase, preview.storage_path, preview.storage_bucket || BUCKET);
+    const providerDescription = AIProviders.resolveProvider({ images: [{}] }).describe();
+    const diagnostic = providerDiagnostic(generation.provider || providerDescription.provider);
     return sendJson(res, 200, {
       success: true,
       job_id: generation.id,
       status: "completed",
-      generation: { id: generation.id, status: "completed", provider: generation.provider, model: generation.model },
+      generation: {
+        id: generation.id,
+        status: "completed",
+        provider: diagnostic.provider,
+        model: generation.model || diagnostic.model,
+        apiKeyHint: diagnostic.apiKeyHint,
+        apiKeySource: diagnostic.apiKeySource
+      },
       previewUrl,
       watermarked: true
     });

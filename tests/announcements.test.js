@@ -58,6 +58,23 @@ test("announcement validation rejects unsupported language and unsafe loop durat
   assert.throws(() => validatePayload(conflictingDelete), { status: 400 });
 });
 
+test("public announcements degrade to an empty bar when Supabase is not configured", async () => {
+  const handlers = createAnnouncementHandlers({
+    getSupabaseAdminClient: () => null,
+    sendJson: (_res, status, data) => {
+      _res.status = status;
+      _res.data = data;
+    }
+  });
+  const response = {};
+
+  await handlers.handlePublicGet(response);
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(response.data.announcements, []);
+  assert.equal(response.data.settings.duration_seconds, 54);
+});
+
 test("saving the announcement bar requires admin authorization and calls the atomic database save", async () => {
   let rpcCall = null;
   let authorized = false;

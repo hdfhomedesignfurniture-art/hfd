@@ -46,6 +46,22 @@ test("AI generation jobs enforce user ownership and atomic worker claims", () =>
   }
 });
 
+test("AI Studio progress identifies the provider, model and safe API key hint in use", () => {
+  const client = fs.readFileSync(path.join(__dirname, "../assets/js/ai-designer.js"), "utf8");
+  const helper = client.match(/function providerModelLabel\(job\) \{[\s\S]*?\n  \}/)?.[0] || "";
+  const keyHelper = client.match(/function apiKeyLabel\(job\) \{[\s\S]*?\n  \}/)?.[0] || "";
+  assert.ok(helper, "providerModelLabel helper is missing");
+  assert.ok(keyHelper, "apiKeyLabel helper is missing");
+  const label = new Function(`${helper}; return providerModelLabel;`)();
+  const keyLabel = new Function(`${keyHelper}; return apiKeyLabel;`)();
+  assert.equal(label({ provider: "stablehorde", model: "AbsoluteReality" }), "AI provider: stablehorde · Model: AbsoluteReality");
+  assert.equal(label({ provider: "gemini" }), "AI provider: gemini");
+  assert.equal(label({}), "");
+  assert.equal(keyLabel({ apiKeyHint: "••••1234", apiKeySource: "env" }), "API key: ••••1234 (env)");
+  assert.equal(keyLabel({ apiKeyHint: "anonymous", apiKeySource: "anonymous" }), "API key: anonymous (anonymous)");
+  assert.equal(keyLabel({ apiKeyHint: "none", apiKeySource: "none" }), "API key: none");
+});
+
 test("AI Studio generation is gated by a trusted Generate click and idempotent submission", () => {
   const client = fs.readFileSync(path.join(__dirname, "../assets/js/ai-designer.js"), "utf8");
   const app = fs.readFileSync(path.join(__dirname, "../server/app.js"), "utf8");

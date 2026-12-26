@@ -5,10 +5,9 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const state = { user: null, profile: null, products: [], categories: [], subcategories: [], orders: [], shipping: null, heroBanners: [], announcements: [], deletedAnnouncementIds: [], announcementSettings: { duration_seconds: 54, direction: "left", is_animated: true, pause_on_hover: true }, announcementDragId: null, announcementSaving: false, ai: null, page: 1, perPage: 8, confirm: null };
   let siteLogoPreviewObjectUrl = "";
-  const AI_MODEL_DEFAULTS = { pollinations: "sana", stablehorde: "AbsoluteReality", gemini: "gemini-nano-banana-2.1", meltflex: "", fal: "fal-ai/nano-banana-2/edit", cloudflare: "@cf/black-forest-labs/flux-2-klein-4b" };
+  const AI_MODEL_DEFAULTS = { stablehorde: "AbsoluteReality", gemini: "gemini-nano-banana-2.1", meltflex: "", fal: "fal-ai/nano-banana-2/edit", cloudflare: "@cf/black-forest-labs/flux-2-klein-4b" };
   const AI_MODEL_HINTS = {
-    auto: "Auto uses Pollinations for text-to-image and Stable Horde when a photo needs editing. No paid provider is used.",
-    pollinations: "The free Classic API only serves the `sana` model (one image every 45 seconds, text-to-image only).",
+    auto: "Auto uses configured Cloudflare Workers AI for 2D-to-3D conversion and falls back to Stable Horde when Cloudflare is not configured. No paid provider is used.",
     stablehorde: "Any Stable Horde image model name, for example `Realistic Vision`, `AbsoluteReality` or `Juggernaut XL`.",
     gemini: "An image-capable Gemini model, for example `gemini-nano-banana-2.1` or `gemini-2.5-flash-image`. Requires billed quota.",
     meltflex: "MeltFlex uses 1K resolution and quick design level; no model setting is required.",
@@ -755,7 +754,7 @@
   function fillAiSettingsForm() {
     const settings = state.ai?.settings;
     if (!settings) return;
-    const provider = ["auto", "pollinations", "stablehorde", "gemini", "meltflex", "fal", "cloudflare"].includes(settings.provider) ? settings.provider : "auto";
+    const provider = ["auto", "stablehorde", "gemini", "meltflex", "fal", "cloudflare"].includes(settings.provider) ? settings.provider : "auto";
     const select = $("#ai-provider"); if (select) select.value = provider;
     const modelInput = $("#ai-model");
     const model = provider === "auto" ? "" : (settings.models?.[provider] || AI_MODEL_DEFAULTS[provider] || "");
@@ -782,9 +781,7 @@
       if (provider === "auto") modelInput.value = "";
     }
     if (keyInput) {
-      // Pollinations Classic is keyless by design; auto can route to two
-      // providers, so keys must be saved against a specific provider.
-      keyInput.disabled = provider === "auto" || provider === "pollinations" || provider === "fal" || provider === "cloudflare";
+      keyInput.disabled = provider === "auto" || provider === "fal" || provider === "cloudflare";
       keyInput.placeholder = provider === "stablehorde"
         ? (keyInfo?.anonymous ? "Optional: use the free anonymous queue" : "Leave blank to keep the saved free key")
         : provider === "gemini"
@@ -798,7 +795,7 @@
               : "No API key needed for this free provider";
     }
     if (clear) {
-      clear.disabled = !keyInfo || keyInfo.source !== "admin" || provider === "auto" || provider === "pollinations" || provider === "fal" || provider === "cloudflare";
+      clear.disabled = !keyInfo || keyInfo.source !== "admin" || provider === "auto" || provider === "fal" || provider === "cloudflare";
       clear.checked = false;
     }
     const pill = $("#ai-configured-pill");
@@ -812,7 +809,7 @@
     const list = $("#ai-status-list");
     if (!list || !state.ai) return;
     const settings = state.ai.settings || {};
-    const rows = ["pollinations", "stablehorde", "gemini", "meltflex", "fal", "cloudflare"].map(id => {
+    const rows = ["stablehorde", "gemini", "meltflex", "fal", "cloudflare"].map(id => {
       const info = aiProviderInfo(id) || {};
       const key = settings.keys?.[id] || {};
       const usage = state.ai.usage?.[id] || {};
@@ -826,7 +823,7 @@
       const stateLabel = info.configured ? "Ready" : id === "cloudflare" ? "Needs configuration" : "Needs key";
       return `<div class="list-item"><div><strong>${esc(info.label || id)}</strong><div class="meta">${esc(keyLabel)} · ${esc(info.freeTier || "")}${generated ? ` · ${generated} image${generated === 1 ? "" : "s"} generated this session` : ""}${creditsUsed ? ` · ${creditsUsed} credits used this session` : ""}</div></div><span class="pill">${stateLabel}</span></div>`;
     });
-    list.innerHTML = rows.join("") + `<div class="list-item"><div><strong>Active routing</strong><div class="meta">${settings.provider === "auto" ? "Text-to-image: Pollinations · Photo edits: Stable Horde · No paid fallback" : `Selected provider: ${esc(settings.provider || "auto")}`}</div></div><span class="pill">Server-side</span></div>`;
+    list.innerHTML = rows.join("") + `<div class="list-item"><div><strong>Active routing</strong><div class="meta">${settings.provider === "auto" ? "Text-to-image: Stable Horde · 2D-to-3D: Cloudflare when configured, otherwise Stable Horde · No paid fallback" : `Selected provider: ${esc(settings.provider || "auto")}`}</div></div><span class="pill">Server-side</span></div>`;
   }
 
   function aiCapabilityLabel(info) {
@@ -853,7 +850,7 @@
         ? `${esc(chat.provider)} · ${esc(chat.model || "configured model")}${chat.freeTier ? " · free tier" : " · paid account"}`
         : "Not configured";
       routing.innerHTML = [
-        `<div class="list-item"><div><strong>Text-to-image</strong><div class="meta">${esc(t2i)}</div></div><span class="pill">${routes.textToImage === "pollinations" ? "Free, keyless" : "Server-side"}</span></div>`,
+        `<div class="list-item"><div><strong>Text-to-image</strong><div class="meta">${esc(t2i)}</div></div><span class="pill">${routes.textToImage === "stablehorde" ? "Free queue" : "Server-side"}</span></div>`,
         `<div class="list-item"><div><strong>Photo editing / image-to-image</strong><div class="meta">${esc(i2i)}</div></div><span class="pill">${routes.imageToImage === "stablehorde" ? "Free queue" : "Server-side"}</span></div>`,
         `<div class="list-item"><div><strong>Chat assistant</strong><div class="meta">${chatLabel}</div></div><span class="pill">${chat.configured ? (chat.geminiKeyConfigured ? "Gemini" : "OpenAI") : "Optional"}</span></div>`,
         `<div class="list-item"><div><strong>Usage log</strong><div class="meta">${logging.enabled ? `${Number(logging.total || 0)} recorded request${Number(logging.total || 0) === 1 ? "" : "s"} · ${Number(logging.errors || 0)} error${Number(logging.errors || 0) === 1 ? "" : "s"}` : "File logging disabled; showing this server session only."}</div></div><span class="pill">${logging.enabled ? "On disk" : "Session"}</span></div>`
@@ -861,7 +858,7 @@
     }
 
     if (providers) {
-      const ids = ["pollinations", "stablehorde", "gemini", "meltflex", "fal", "cloudflare"];
+      const ids = ["stablehorde", "gemini", "meltflex", "fal", "cloudflare"];
       providers.innerHTML = ids.map(id => {
         const info = aiProviderInfo(id) || {};
         const stats = usage[id] || {};

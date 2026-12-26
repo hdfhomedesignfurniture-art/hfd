@@ -326,7 +326,7 @@ test("fal credentials remain server-environment-only and are never returned by s
       /FAL_KEY is server-only/
     );
     assert.equal(AIProviders.resolveProvider({ providerOverride: "fal" }).describe().provider, "fal");
-    assert.equal(AIProviders.resolveProvider({ providerOverride: "auto", images: [] }).describe().provider, "pollinations");
+    assert.equal(AIProviders.resolveProvider({ providerOverride: "auto", images: [] }).describe().provider, "stablehorde");
   } finally {
     if (previousKey === undefined) delete process.env.FAL_KEY; else process.env.FAL_KEY = previousKey;
     if (previousModel === undefined) delete process.env.FAL_IMAGE_MODEL; else process.env.FAL_IMAGE_MODEL = previousModel;

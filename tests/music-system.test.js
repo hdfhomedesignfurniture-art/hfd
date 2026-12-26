@@ -505,3 +505,21 @@ test("music URL API protects admin writes, fixes POST routing, and manages the s
     await new Promise(resolve => server.close(resolve));
   }
 });
+
+test("public music degrades to an empty disabled queue when Supabase is not configured", async () => {
+  const handlers = Music.createMusicHandlers({
+    getSupabaseAdminClient: () => null,
+    sendJson: (_res, status, data) => {
+      _res.status = status;
+      _res.data = data;
+    }
+  });
+  const response = {};
+
+  await handlers.handlePublicList(response);
+
+  assert.equal(response.status, 200);
+  assert.equal(response.data.available, true);
+  assert.equal(response.data.settings.is_enabled, false);
+  assert.deepEqual(response.data.playlists, []);
+});

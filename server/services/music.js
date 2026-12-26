@@ -177,7 +177,24 @@ function createMusicHandlers({
 
   async function handlePublicList(res) {
     const supabaseAdmin = getSupabaseAdminClient();
-    if (!supabaseAdmin) return sendJson(res, 503, { error: "Music service is not configured." });
+    if (!supabaseAdmin) {
+      return sendJson(res, 200, {
+        available: true,
+        settings: {
+          is_enabled: false,
+          default_playlist_id: "hfd-music-queue",
+          default_volume: 0.25,
+          show_player: true,
+          welcome_prompt_enabled: true,
+          auto_progression: true,
+          shuffle_mode: false,
+          repeat_playlist: false,
+          repeat_single: false,
+          is_published: true
+        },
+        playlists: []
+      });
+    }
     try {
       const { data, error } = await supabaseAdmin.from("music_tracks")
         .select("id,title,artist,audio_url,storage_path,original_filename,is_active,is_published,created_at")

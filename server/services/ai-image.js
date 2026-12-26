@@ -1,16 +1,16 @@
 /* HFD AI image provider registry.
  *
  * Free-first routing:
- *   - `pollinations` is the default for text-to-image (no key, fast-ish).
- *   - `stablehorde` is the default for uploaded/reference images because the
- *     free Pollinations Classic API cannot do image-to-image.
+ *   - `stablehorde` is the free fallback for text-to-image and uploaded/reference
+ *     images.
+ *   - configured Cloudflare Workers AI is preferred for uploaded/reference
+ *     images because it uses a serverless quota instead of a community queue.
  *   - paid providers are used only when explicitly selected by an admin.
  *
  * Auto mode never falls back to a paid provider: if the selected free service
  * is rate-limited or its queue is full, the request fails with a clear message.
  */
 const { GeminiImageProvider } = require("./ai-provider");
-const { PollinationsImageProvider } = require("./providers/pollinations");
 const { StableHordeImageProvider } = require("./providers/stablehorde");
 const { MeltFlexImageProvider } = require("./providers/meltflex");
 const { FalImageProvider } = require("./providers/fal");
@@ -19,7 +19,6 @@ const { getAiSettings } = require("./ai-settings");
 const AIUsage = require("./ai-usage");
 
 const PROVIDERS = {
-  pollinations: PollinationsImageProvider,
   stablehorde: StableHordeImageProvider,
   gemini: GeminiImageProvider,
   meltflex: MeltFlexImageProvider,
@@ -30,20 +29,11 @@ const PROVIDERS = {
 const CATALOG = [
   {
     id: "auto",
-    label: "Free auto (recommended)",
-    description: "Uses Pollinations for text-to-image and Stable Horde when an uploaded photo needs editing. Never uses a paid provider.",
+    label: "Free 2D-to-3D auto (recommended)",
+    description: "Uses Stable Horde for text-to-image. Uses configured Cloudflare Workers AI for uploaded 2D room conversion, otherwise falls back to Stable Horde. Never uses a paid provider.",
     requiresKey: false,
     supportsTextToImage: true,
     supportsImageToImage: true,
-    free: true
-  },
-  {
-    id: "pollinations",
-    label: "Pollinations Classic",
-    description: "No signup or key. One free image every 45 seconds per server IP, 768px maximum, text-to-image only.",
-    requiresKey: false,
-    supportsTextToImage: true,
-    supportsImageToImage: false,
     free: true
   },
   {
@@ -108,9 +98,10 @@ function resolveProvider({ images = [], providerOverride } = {}) {
     const provider = providerFor(selected);
     if (provider) return provider;
   }
-  return Array.isArray(images) && images.length
-    ? StableHordeImageProvider
-    : PollinationsImageProvider;
+  if (Array.isArray(images) && images.length && CloudflareImageProvider.describe().configured) {
+    return CloudflareImageProvider;
+  }
+  return StableHordeImageProvider;
 }
 
 function recordProviderTimings({ timings, outcome, error, usage = {}, providerId, model, jobId, providerJobId } = {}) {
@@ -271,7 +262,9 @@ function providerSummary(provider) {
 function describe() {
   const settings = getAiSettings();
   const active = resolveProvider({ images: [] });
+  const imageActive = resolveProvider({ images: [{}] });
   const activeDescription = active.describe();
+  const imageActiveDescription = imageActive.describe();
   return {
     mode: settings.provider,
     provider: activeDescription.provider,
@@ -282,11 +275,13 @@ function describe() {
     freeTier: activeDescription.freeTier,
     routes: {
       textToImage: settings.provider === "auto"
-        ? "pollinations"
+        ? "stablehorde"
         : (activeDescription.supportsTextToImage === false ? null : activeDescription.provider),
-      imageToImage: settings.provider === "auto" ? "stablehorde" : (activeDescription.supportsImageToImage ? activeDescription.provider : null)
+      imageToImage: settings.provider === "auto"
+        ? imageActiveDescription.provider
+        : (activeDescription.supportsImageToImage ? activeDescription.provider : null)
     },
-    providers: ["pollinations", "stablehorde", "gemini", "meltflex", "fal", "cloudflare"].map(id => providerSummary(PROVIDERS[id]))
+    providers: ["stablehorde", "gemini", "meltflex", "fal", "cloudflare"].map(id => providerSummary(PROVIDERS[id]))
     // Key hints and saved state are only returned by the authenticated admin
     // endpoint, never by the public health response.
   };
@@ -327,7 +322,6 @@ async function testConnection({ provider, model, apiKey } = {}) {
 
 function usage() {
   return {
-    pollinations: PollinationsImageProvider.describe().usage,
     stablehorde: StableHordeImageProvider.describe().usage,
     gemini: GeminiImageProvider.usage(),
     meltflex: MeltFlexImageProvider.describe().usage,

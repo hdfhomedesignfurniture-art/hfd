@@ -103,7 +103,9 @@ function createAnnouncementHandlers(deps) {
 
   async function handlePublicGet(res) {
     const supabase = getSupabaseAdminClient();
-    if (!supabase) return sendJson(res, 503, { error: "Server Supabase credentials are not configured." });
+    if (!supabase) {
+      return sendJson(res, 200, { announcements: [], settings: DEFAULT_SETTINGS });
+    }
     try {
       const [{ data, error }, settings] = await Promise.all([
         supabase

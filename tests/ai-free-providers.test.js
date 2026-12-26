@@ -9,11 +9,9 @@ process.env.AI_SETTINGS_FILE = settingsFile;
 
 const AIProviders = require("../server/services/ai-image");
 const AISettings = require("../server/services/ai-settings");
-const { PollinationsImageProvider } = require("../server/services/providers/pollinations");
 const { StableHordeImageProvider } = require("../server/services/providers/stablehorde");
 const { MeltFlexImageProvider } = require("../server/services/providers/meltflex");
 
-const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x00, 0x00, 0x00]);
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00]);
 
 function restoreEnv(keys, previous) {
@@ -39,16 +37,31 @@ test.after(() => {
 /* ------------------------------------------------------------------ */
 /* Provider routing                                                    */
 /* ------------------------------------------------------------------ */
-test("auto routing uses Pollinations for text and Stable Horde for uploaded photos", async () => {
+test("auto routing uses Stable Horde for text and uploaded 2D room photos", async () => {
   const previous = snapshotEnv(["AI_IMAGE_PROVIDER"]);
   delete process.env.AI_IMAGE_PROVIDER;
   try {
-    assert.equal(AIProviders.resolveProvider({ images: [] }).describe().provider, "pollinations");
+    assert.equal(AIProviders.resolveProvider({ images: [] }).describe().provider, "stablehorde");
     assert.equal(AIProviders.resolveProvider({ images: [{ image: PNG }] }).describe().provider, "stablehorde");
     process.env.AI_IMAGE_PROVIDER = "gemini";
     assert.equal(AIProviders.resolveProvider({ images: [] }).describe().provider, "gemini");
   } finally {
     restoreEnv(["AI_IMAGE_PROVIDER"], previous);
+  }
+});
+
+test("auto routing prefers configured Cloudflare for uploaded 2D room photos", () => {
+  const previous = snapshotEnv(["AI_IMAGE_PROVIDER", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN", "CLOUDFLARE_AI_DAILY_REQUEST_LIMIT"]);
+  process.env.AI_IMAGE_PROVIDER = "auto";
+  process.env.CLOUDFLARE_ACCOUNT_ID = "0123456789abcdef0123456789abcdef";
+  process.env.CLOUDFLARE_API_TOKEN = "cloudflare-test-token";
+  process.env.CLOUDFLARE_AI_DAILY_REQUEST_LIMIT = "5";
+  try {
+    assert.equal(AIProviders.resolveProvider({ images: [] }).describe().provider, "stablehorde");
+    assert.equal(AIProviders.resolveProvider({ images: [{ image: PNG }] }).describe().provider, "cloudflare");
+    assert.equal(AIProviders.describe().routes.imageToImage, "cloudflare");
+  } finally {
+    restoreEnv(["AI_IMAGE_PROVIDER", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN", "CLOUDFLARE_AI_DAILY_REQUEST_LIMIT"], previous);
   }
 });
 
@@ -119,65 +132,6 @@ test("MeltFlex connection check validates the key without generating an image", 
   } finally {
     global.fetch = originalFetch;
   }
-});
-
-/* ------------------------------------------------------------------ */
-/* Pollinations Classic (free, no key)                                 */
-/* ------------------------------------------------------------------ */
-test("Pollinations returns a real data URL and never sends an API key", async () => {
-  const originalFetch = global.fetch;
-  let captured = null;
-  global.fetch = async (url, init) => {
-    captured = { url: String(url), init };
-    return response(200, JPEG, "image/jpeg");
-  };
-  try {
-    const result = await PollinationsImageProvider.generateImage({
-      prompt: "photorealistic living room",
-      images: [],
-      aspectRatio: "4:3"
-    });
-    assert.match(result.dataUrl, /^data:image\/jpeg;base64,/);
-    assert.equal(result.provider, "pollinations");
-    assert.match(captured.url, /^https:\/\/image\.pollinations\.ai\/prompt\//);
-    assert.match(captured.url, /model=sana/);
-    assert.match(captured.url, /width=768&height=576/);
-    assert.equal(captured.init.method, "GET");
-    assert.equal("Authorization" in (captured.init.headers || {}), false);
-  } finally {
-    global.fetch = originalFetch;
-  }
-});
-
-test("Pollinations free-limit responses become an accurate retryable rate error", async () => {
-  const originalFetch = global.fetch;
-  global.fetch = async () => response(402, {
-    status: 402,
-    success: false,
-    error: {
-      code: "FREE_LIMIT",
-      message: "Free limit reached: 1 image every 45 seconds per IP. Retry after 41s, or get unlimited images with a key."
-    }
-  });
-  try {
-    await assert.rejects(
-      () => PollinationsImageProvider.generateImage({ prompt: "a bed", images: [] }),
-      error => error.status === 429
-        && error.category === "rate"
-        && error.retryable === true
-        && error.retryAfterSeconds === 41
-        && /one image every 45 seconds/i.test(error.message)
-    );
-  } finally {
-    global.fetch = originalFetch;
-  }
-});
-
-test("Pollinations refuses image-to-image instead of silently ignoring the photo", async () => {
-  await assert.rejects(
-    () => PollinationsImageProvider.generateImage({ prompt: "redesign", images: [{ image: PNG }] }),
-    error => error.status === 400 && error.category === "unsupported" && /text-to-image only/i.test(error.message)
-  );
 });
 
 /* ------------------------------------------------------------------ */
@@ -295,13 +249,13 @@ test("AI settings endpoints require an authenticated administrator", async () =>
     const put = await fetch(`${base}/api/admin/ai-settings`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ provider: "pollinations" })
+      body: JSON.stringify({ provider: "stablehorde" })
     });
     assert.ok([401, 403].includes(put.status), `unexpected PUT status ${put.status}`);
     const test = await fetch(`${base}/api/admin/ai-settings/test`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ provider: "pollinations" })
+      body: JSON.stringify({ provider: "stablehorde" })
     });
     assert.ok([401, 403].includes(test.status), `unexpected test status ${test.status}`);
     const body = await get.text();
@@ -312,6 +266,9 @@ test("AI settings endpoints require an authenticated administrator", async () =>
 });
 
 test("public health describes the free providers without leaking a key", async () => {
+  const previous = snapshotEnv(["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"]);
+  delete process.env.CLOUDFLARE_ACCOUNT_ID;
+  delete process.env.CLOUDFLARE_API_TOKEN;
   const { createServer } = require("../server/app");
   const server = createServer();
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
@@ -322,12 +279,13 @@ test("public health describes the free providers without leaking a key", async (
     assert.equal(response.status, 200);
     assert.equal(body.aiProvider.mode, "auto");
     const ids = body.aiProvider.providers.map(provider => provider.id);
-    assert.deepEqual(ids, ["pollinations", "stablehorde", "gemini", "meltflex", "fal", "cloudflare"]);
+    assert.deepEqual(ids, ["stablehorde", "gemini", "meltflex", "fal", "cloudflare"]);
     assert.equal(body.aiProvider.routes.imageToImage, "stablehorde");
     assert.equal("apiKey" in body, false);
     assert.doesNotMatch(JSON.stringify(body), /freekey-1234567890/);
   } finally {
     await new Promise(resolve => server.close(resolve));
+    restoreEnv(["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"], previous);
   }
 });
 

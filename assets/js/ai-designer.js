@@ -56,7 +56,8 @@
     pendingJobKey: "",
     pendingRetryJobId: "",
     pendingRetryKey: "",
-    jobRestorePromise: null
+    jobRestorePromise: null,
+    providerDiagnosticKey: ""
   };
 
   const fmtEGP = value => `EGP ${Math.max(0, Math.round(Number(value) || 0)).toLocaleString("en-EG")}`;
@@ -721,6 +722,36 @@
     return ["queued","analyzing","searching_products","preparing_prompt","generating_image","processing_image","saving_result"].includes(job?.status);
   }
 
+  function providerModelLabel(job) {
+    const provider = String(job?.provider || "").trim();
+    const model = String(job?.model || "").trim();
+    if (!provider) return "";
+    return `AI provider: ${provider}${model ? ` · Model: ${model}` : ""}`;
+  }
+
+  function apiKeyLabel(job) {
+    const hint = String(job?.apiKeyHint || "").trim();
+    const source = String(job?.apiKeySource || "").trim();
+    if (!hint || hint === "none") return "API key: none";
+    return `API key: ${hint}${source && source !== "none" ? ` (${source})` : ""}`;
+  }
+
+  function logProviderDiagnostic(job) {
+    const provider = String(job?.provider || "").trim();
+    if (!provider) return;
+    const apiKey = String(job?.apiKeyHint || "none").trim() || "none";
+    const apiKeySource = String(job?.apiKeySource || "none").trim() || "none";
+    const diagnosticKey = `${provider}|${apiKey}|${apiKeySource}|${String(job?.model || "").trim()}`;
+    if (state.providerDiagnosticKey === diagnosticKey) return;
+    state.providerDiagnosticKey = diagnosticKey;
+    console.info("[HFD AI Studio] Used AI provider and API key", {
+      provider,
+      model: String(job?.model || "").trim() || "automatic",
+      apiKey,
+      apiKeySource
+    });
+  }
+
   function renderJobProgress(job, messageOverride = "") {
     const panel = $("#studio-job-progress");
     if (!panel || !job) return;
@@ -751,6 +782,10 @@
     } else if (active && !freshHeartbeat && job.status !== "queued") {
       detail = "The worker has not reported recently. Your job is saved and will resume when a worker is available.";
     }
+    const providerModel = providerModelLabel(job);
+    const apiKey = apiKeyLabel(job);
+    if (providerModel) detail = detail ? `${providerModel} · ${apiKey} · ${detail}` : `${providerModel} · ${apiKey}`;
+    logProviderDiagnostic(job);
     panel.hidden = false;
     panel.classList.toggle("is-error", job.status === "failed" || job.status === "cancelled");
     panel.classList.toggle("is-success", job.status === "completed");

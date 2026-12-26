@@ -93,6 +93,11 @@ test("Designer API and database names are independent of legacy AI project table
   assert.doesNotMatch(migration, /ai_project_rooms|ai_project_files|ai_projects/);
 });
 
+test("HFD Designer honors the server-selected AI image provider", () => {
+  const service = fs.readFileSync(path.join(repo, "server", "services", "hfd-designer.js"), "utf8");
+  assert.doesNotMatch(service, /providerOverride:\s*["']stablehorde["']/);
+});
+
 test("Designer persistence migration only creates missing tables and adds missing columns", () => {
   const migration = fs.readFileSync(path.join(repo, "supabase", "migrations", "202612250002_hfd_designer_persistence.sql"), "utf8");
   for (const table of ["designer_projects", "designer_assets", "designer_rooms", "designer_generations"]) {
@@ -261,6 +266,10 @@ test("generation is submitted as a job and the page polls without a blocking loa
   assert.match(script, /\[HFD Designer\] generation lifecycle/);
   assert.match(script, /xhr-ready-state/);
   assert.match(script, /poll-response/);
+  assert.match(script, /apiKey: payload\.generation\?\.apiKeyHint/);
+  assert.match(script, /apiKeySource: payload\.generation\?\.apiKeySource/);
+  assert.match(script, /AI provider: \$\{provider\}/);
+  assert.match(script, /addProviderDiagnostic\(payload\.generation\)/);
 });
 
 test("Designer refreshes an expired sign-in before polling a long-running job", () => {

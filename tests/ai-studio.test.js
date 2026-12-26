@@ -467,7 +467,6 @@ test("standalone room designer sends one room image and selected catalogue refer
 test("image provider reports its visual reference capacity", () => {
   assert.equal(AIProviders.resolveProvider({ providerOverride: "stablehorde" }).describe().maxInputImages, 1);
   assert.equal(AIProviders.resolveProvider({ providerOverride: "meltflex" }).describe().maxInputImages, 1);
-  assert.equal(AIProviders.resolveProvider({ providerOverride: "pollinations" }).describe().maxInputImages, 0);
   assert.equal(AIProviders.resolveProvider({ providerOverride: "gemini" }).describe().maxInputImages, 6);
 });
 

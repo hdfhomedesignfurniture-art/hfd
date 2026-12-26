@@ -1200,6 +1200,7 @@
     let statusPollTimer = 0;
     let lastLoggedAiStatus = "";
     let lastStatusActivityAt = 0;
+    let lastProviderDiagnostic = "";
     let statusCheckFailureReported = false;
     const activityPanel = $("#designer-diagnostics");
     const activityLog = $("#designer-activity-log");
@@ -1216,6 +1217,17 @@
       entry.append(time, text);
       activityLog.append(entry);
       while (activityLog.children.length > 8) activityLog.firstElementChild.remove();
+    };
+    const addProviderDiagnostic = generation => {
+      const provider = String(generation?.provider || "").trim();
+      if (!provider) return;
+      const apiKey = String(generation?.apiKeyHint || "none").trim() || "none";
+      const source = String(generation?.apiKeySource || "none").trim() || "none";
+      const model = String(generation?.model || "").trim();
+      const diagnosticKey = `${provider}|${model}|${apiKey}|${source}`;
+      if (diagnosticKey === lastProviderDiagnostic) return;
+      lastProviderDiagnostic = diagnosticKey;
+      addGenerationActivity(`AI provider: ${provider}${model ? ` · Model: ${model}` : ""} · API key: ${apiKey}${source !== "none" ? ` (${source})` : ""}`);
     };
     const logGenerationLifecycle = (phase, details = {}) => {
       console.info("[HFD Designer] generation lifecycle", {
@@ -1292,10 +1304,15 @@
           response = await readStatus();
         }
         const payload = await response.json();
+        addProviderDiagnostic(payload.generation);
         logGenerationLifecycle("poll-response", {
           jobId,
           httpStatus: response.status,
-          status: payload.status || null
+          status: payload.status || null,
+          provider: payload.generation?.provider || null,
+          model: payload.generation?.model || null,
+          apiKey: payload.generation?.apiKeyHint || "none",
+          apiKeySource: payload.generation?.apiKeySource || "none"
         });
         statusCheckFailureReported = false;
         if (payload.status !== lastLoggedAiStatus || Date.now() - lastStatusActivityAt >= 15000) {
@@ -1366,6 +1383,7 @@
       });
       if (xhr.status >= 200 && xhr.status < 300 && payload.job_id) {
         addGenerationActivity(`HFD server accepted the request (HTTP ${xhr.status}). Job ID: ${payload.job_id}`);
+        addProviderDiagnostic(payload.generation);
         setStatus("generating", "Generation started. Waiting for the AI design...");
         void pollGeneration(payload.job_id);
       } else if (xhr.status >= 200 && xhr.status < 300 && payload.previewUrl) {

@@ -10,7 +10,7 @@ const { execFile } = require("node:child_process");
 const { promisify } = require("node:util");
 const runtime = require("./services/runtime");
 
-runtime.loadEnv(path.join(__dirname, ".env"));
+runtime.loadEnv(path.join(__dirname, ".env"), path.join(__dirname, "..", ".env"));
 const execFileAsync = promisify(execFile);
 
 async function terminate(pid) {
